@@ -54,7 +54,6 @@ export default async function Image({
                 height: "14px",
                 borderRadius: "50%",
                 backgroundColor: "#2dd4bf",
-                boxShadow: "0 0 16px #2dd4bf",
               }}
             />
             <span

@@ -2,16 +2,24 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import readingTime from "reading-time";
-import { marked } from "marked";
-import hljs from "highlight.js";
+import { Marked, type Tokens } from "marked";
+import { escapeHtml, renderRichCodeBlock } from "./code-block";
 
 const postsDirectory = path.join(process.cwd(), "content/posts");
+
+export interface TocHeading {
+  id: string;
+  text: string;
+  depth: number;
+}
 
 export interface BlogPostMeta {
   slug: string;
   title: string;
   description: string;
   date: string;
+  updated?: string;
+  draft?: boolean;
   category: "AI" | "Software" | "Data Science";
   tags: string[];
   readingTime: string;
@@ -22,87 +30,136 @@ export interface BlogPostMeta {
 export interface BlogPost extends BlogPostMeta {
   contentHtml: string;
   rawContent: string;
+  headings: TocHeading[];
 }
 
-// Configure marked with custom code highlighting and styles
-const renderer = new marked.Renderer();
+type CalloutType = "note" | "tip" | "important" | "warning" | "caution";
 
-// Custom code renderer supporting both marked v11 and v12+ signatures
-renderer.code = function (arg1: any, arg2?: any) {
-  const text = typeof arg1 === "object" && arg1 !== null ? arg1.text : arg1 || "";
-  const lang = typeof arg1 === "object" && arg1 !== null ? arg1.lang : arg2 || "";
-  const validLang = lang && hljs.getLanguage(lang) ? lang : undefined;
+const CALLOUT_LABELS: Record<CalloutType, string> = {
+  note: "Note",
+  tip: "Tip",
+  important: "Important",
+  warning: "Warning",
+  caution: "Caution",
+};
 
-  let highlighted = "";
-  try {
-    highlighted = validLang
-      ? hljs.highlight(text, { language: validLang, ignoreIllegals: true }).value
-      : hljs.highlightAuto(text).value;
-  } catch {
-    highlighted = text;
-  }
+const CALLOUT_ICONS: Record<CalloutType, string> = {
+  note: '<svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
+  tip: '<svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>',
+  important:
+    '<svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
+  warning:
+    '<svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>',
+  caution:
+    '<svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" /></svg>',
+};
 
-  const langLabel = (validLang || lang || "code").toUpperCase();
-  const encodedText = encodeURIComponent(text);
+function isDraftHidden(draft?: unknown): boolean {
+  return Boolean(draft) && process.env.NODE_ENV === "production";
+}
 
-  return `
-    <div class="code-block group my-6 overflow-hidden rounded-xl border border-slate-800 bg-[#0b1120] shadow-2xl transition hover:border-slate-700/80">
-      <div class="flex items-center justify-between border-b border-slate-800/80 bg-[#070d19]/90 px-4 py-2.5 backdrop-blur">
-        <div class="flex items-center gap-2">
-          <div class="flex items-center gap-1.5" aria-hidden="true">
-            <span class="h-2.5 w-2.5 rounded-full bg-rose-500/80 inline-block"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-amber-500/80 inline-block"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-emerald-500/80 inline-block"></span>
-          </div>
-          <span class="ml-2 rounded border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 text-[11px] font-mono font-semibold tracking-wider text-teal-300">
-            ${langLabel}
-          </span>
+function slugifyHeading(text: string): string {
+  const base = text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  return base || "section";
+}
+
+function stripHtmlAndDecode(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .trim();
+}
+
+function createMarkdownParser(headings: TocHeading[]): Marked {
+  const instance = new Marked();
+  const renderer = new instance.Renderer();
+  const slugCounts = new Map<string, number>();
+
+  renderer.code = function (token: Tokens.Code) {
+    return renderRichCodeBlock(token.text || "", token.lang || "");
+  };
+
+  renderer.heading = function (token: Tokens.Heading) {
+    const inlineHtml = this.parser.parseInline(token.tokens);
+    const plainText = stripHtmlAndDecode(inlineHtml);
+    const baseId = slugifyHeading(plainText);
+    const count = slugCounts.get(baseId) ?? 0;
+    slugCounts.set(baseId, count + 1);
+    const id = count === 0 ? baseId : `${baseId}-${count + 1}`;
+
+    if (token.depth === 2 || token.depth === 3) {
+      headings.push({ id, text: plainText, depth: token.depth });
+    }
+
+    return `<h${token.depth} id="${id}" class="group/heading scroll-mt-24">${inlineHtml}<a href="#${id}" class="heading-anchor" aria-label="Link to ${escapeHtml(plainText)}">#</a></h${token.depth}>`;
+  };
+
+  renderer.blockquote = function (token: Tokens.Blockquote) {
+    const bodyHtml = this.parser.parse(token.tokens);
+    const match =
+      /^<p>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\s*<br\s*\/?>\s*|\s+|\s*<\/p>)/i.exec(
+        bodyHtml
+      );
+
+    if (!match) {
+      return `<blockquote>${bodyHtml}</blockquote>`;
+    }
+
+    const type = match[1].toLowerCase() as CalloutType;
+    const isSelfClosingParagraph = match[0].trimEnd().endsWith("</p>");
+    const replacement = isSelfClosingParagraph ? "" : "<p>";
+    const cleanedBody = (replacement + bodyHtml.slice(match[0].length)).trim();
+
+    return `
+      <aside class="callout callout--${type}" role="note">
+        <div class="callout-title">
+          ${CALLOUT_ICONS[type]}
+          <span>${CALLOUT_LABELS[type]}</span>
         </div>
-        <button
-          type="button"
-          class="copy-code-btn inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-300 transition-all hover:border-teal-400 hover:bg-slate-800 hover:text-teal-300 focus:outline-none focus:ring-1 focus:ring-teal-400"
-          data-code="${encodedText}"
-          aria-label="Copy code to clipboard"
-        >
-          <svg class="copy-icon h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <span class="copy-label">Copy</span>
-        </button>
-      </div>
-      <pre class="overflow-x-auto p-4 md:p-5 font-mono text-[13px] md:text-sm leading-relaxed text-slate-200 selection:bg-teal-500/30"><code class="hljs ${validLang ? `language-${validLang}` : ""}">${highlighted}</code></pre>
-    </div>
-  `;
-};
+        <div class="callout-body">${cleanedBody}</div>
+      </aside>
+    `;
+  };
 
-// Custom link renderer to add security and styling
-renderer.link = function (arg1: any, arg2?: any, arg3?: any) {
-  const href = typeof arg1 === "object" && arg1 !== null ? arg1.href : arg1 || "#";
-  const title = typeof arg1 === "object" && arg1 !== null ? arg1.title : arg2 || "";
-  const text = typeof arg1 === "object" && arg1 !== null ? arg1.text : arg3 || "";
+  renderer.link = function (token: Tokens.Link) {
+    const href = token.href || "#";
+    const title = token.title || "";
+    const text = this.parser.parseInline(token.tokens);
+    const isExternal = href.startsWith("http");
+    const attributes = isExternal
+      ? 'target="_blank" rel="noopener noreferrer"'
+      : "";
+    const titleAttr = title ? `title="${escapeHtml(title)}"` : "";
 
-  const isExternal = href.startsWith("http");
-  const attributes = isExternal ? 'target="_blank" rel="noopener noreferrer"' : "";
-  const titleAttr = title ? `title="${title}"` : "";
+    return `<a href="${escapeHtml(href)}" ${titleAttr} ${attributes} class="font-medium text-teal-300 underline underline-offset-4 hover:text-teal-200 transition-colors">${text}</a>`;
+  };
 
-  return `<a href="${href}" ${titleAttr} ${attributes} class="font-medium text-teal-300 underline underline-offset-4 hover:text-teal-200 transition-colors">${text}</a>`;
-};
+  renderer.image = function (token: Tokens.Image) {
+    const href = token.href || "";
+    const title = token.title || "";
+    const text = token.text || "";
 
-// Custom image renderer for responsive styling
-renderer.image = function (arg1: any, arg2?: any, arg3?: any) {
-  const href = typeof arg1 === "object" && arg1 !== null ? arg1.href : arg1 || "";
-  const title = typeof arg1 === "object" && arg1 !== null ? arg1.title : arg2 || "";
-  const text = typeof arg1 === "object" && arg1 !== null ? arg1.text : arg3 || "";
+    return `
+      <figure class="my-8">
+        <img src="${escapeHtml(href)}" alt="${escapeHtml(text)}" class="rounded-xl border border-slate-700/60 shadow-lg max-w-full h-auto mx-auto" loading="lazy" />
+        ${title ? `<figcaption class="mt-2 text-center text-xs text-slate-400 italic">${escapeHtml(title)}</figcaption>` : ""}
+      </figure>
+    `;
+  };
 
-  return `
-    <figure class="my-8">
-      <img src="${href}" alt="${text}" class="rounded-xl border border-slate-700/60 shadow-lg max-w-full h-auto mx-auto" loading="lazy" />
-      ${title ? `<figcaption class="mt-2 text-center text-xs text-slate-400 italic">${title}</figcaption>` : ""}
-    </figure>
-  `;
-};
-
-marked.use({ renderer });
+  instance.use({ renderer });
+  return instance;
+}
 
 export function ensurePostsDirectory() {
   if (!fs.existsSync(postsDirectory)) {
@@ -110,38 +167,67 @@ export function ensurePostsDirectory() {
   }
 }
 
+function resolvePostPath(slug: string): string | null {
+  const realSlug = slug.replace(/\.mdx?$/, "");
+  const mdxPath = path.join(postsDirectory, `${realSlug}.mdx`);
+  if (fs.existsSync(mdxPath)) return mdxPath;
+
+  const mdPath = path.join(postsDirectory, `${realSlug}.md`);
+  if (fs.existsSync(mdPath)) return mdPath;
+
+  return null;
+}
+
 export function getPostSlugs(): string[] {
   ensurePostsDirectory();
   const fileNames = fs.readdirSync(postsDirectory);
-  return fileNames
+  const slugs = fileNames
     .filter((file) => file.endsWith(".md") || file.endsWith(".mdx"))
     .map((file) => file.replace(/\.mdx?$/, ""));
+
+  return slugs.filter((slug) => {
+    const fullPath = resolvePostPath(slug);
+    if (!fullPath) return false;
+    const { data } = matter(fs.readFileSync(fullPath, "utf8"));
+    return !isDraftHidden(data.draft);
+  });
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
   ensurePostsDirectory();
   const realSlug = slug.replace(/\.mdx?$/, "");
-  let fullPath = path.join(postsDirectory, `${realSlug}.mdx`);
+  const fullPath = resolvePostPath(realSlug);
 
-  if (!fs.existsSync(fullPath)) {
-    fullPath = path.join(postsDirectory, `${realSlug}.md`);
-  }
-
-  if (!fs.existsSync(fullPath)) {
+  if (!fullPath) {
     return null;
   }
 
   const fileContents = fs.readFileSync(fullPath, "utf8");
   const { data, content } = matter(fileContents);
-  const time = readingTime(content);
 
-  const contentHtml = await marked.parse(content);
+  if (isDraftHidden(data.draft)) {
+    return null;
+  }
+
+  const time = readingTime(content);
+  const headings: TocHeading[] = [];
+  const parser = createMarkdownParser(headings);
+  const contentHtml = await parser.parse(content);
+
+  const date = data.date
+    ? new Date(data.date).toISOString().split("T")[0]
+    : new Date().toISOString().split("T")[0];
+  const updated = data.updated
+    ? new Date(data.updated).toISOString().split("T")[0]
+    : undefined;
 
   return {
     slug: realSlug,
     title: data.title || realSlug,
     description: data.description || "",
-    date: data.date ? new Date(data.date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
+    date,
+    updated,
+    draft: Boolean(data.draft),
     category: data.category || "Software",
     tags: Array.isArray(data.tags) ? data.tags : [],
     readingTime: time.text || "3 min read",
@@ -149,6 +235,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     author: data.author || "Abderrahman ES-SEBYITY",
     contentHtml,
     rawContent: content,
+    headings,
   };
 }
 
@@ -163,6 +250,8 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
         title: post.title,
         description: post.description,
         date: post.date,
+        updated: post.updated,
+        draft: post.draft,
         category: post.category,
         tags: post.tags,
         readingTime: post.readingTime,
@@ -176,4 +265,34 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
   return (posts.filter(Boolean) as BlogPostMeta[]).sort((a, b) => {
     return new Date(b.date).getTime() - new Date(a.date).getTime();
   });
+}
+
+/** Score and return related posts by shared category and overlapping tags. */
+export function getRelatedPosts(
+  currentPost: BlogPostMeta,
+  allPosts: BlogPostMeta[],
+  limit = 2
+): BlogPostMeta[] {
+  const currentTags = new Set(currentPost.tags.map((t) => t.toLowerCase()));
+
+  return allPosts
+    .filter((candidate) => candidate.slug !== currentPost.slug)
+    .map((candidate) => {
+      let score = candidate.category === currentPost.category ? 3 : 0;
+      for (const tag of candidate.tags) {
+        if (currentTags.has(tag.toLowerCase())) {
+          score += 2;
+        }
+      }
+      return { candidate, score };
+    })
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return (
+        new Date(b.candidate.date).getTime() -
+        new Date(a.candidate.date).getTime()
+      );
+    })
+    .slice(0, limit)
+    .map((entry) => entry.candidate);
 }

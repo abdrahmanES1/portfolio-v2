@@ -18,7 +18,7 @@ This phenomenon is categorized into two key dimensions: **Data Drift** (covariat
 - **Data Drift (`P(X)` changes)**: The input feature distribution shifts, while the conditional probability `P(Y|X)` remains constant.
 - **Concept Drift (`P(Y|X)` changes)**: The relationship between input features and target labels shifts, even if input distributions appear stable.
 
-```python
+```python title="drift_detector.py" {6-7}
 import numpy as np
 from scipy import stats
 
@@ -53,7 +53,7 @@ Depending on the feature type (continuous vs. categorical), different metrics of
 
 In a resilient MLOps architecture, drift alerts should not simply send Slack notifications; they should trigger automated validation pipelines:
 
-```python
+```python title="retraining_hook.py" {2-3}
 def drift_monitoring_hook(feature_name: str, drift_result: dict):
     if drift_result["is_drifted"]:
         print(f"[ALERT] Drift detected on feature '{feature_name}' (p-value: {drift_result['p_value']:.4f})")
