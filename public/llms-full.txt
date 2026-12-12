@@ -92,17 +92,17 @@
 
 ## 4. Technical Blog Articles & Deep Dives
 
-### Article 1: "Architecting an 11-Stage Multilingual Agentic RAG Pipeline on a Single GPU"
-- **URL**: https://abderrahman-essebyity.vercel.app/blog/architecting-multilingual-agentic-rag-single-gpu
-- **Summary**: Comprehensive blueprint of how to build an agentic RAG system that runs locally on a 4B open-weights generator, resolves Moroccan Darija/Arabizi code-switching, and eliminates hallucinations using NLI verification and hybrid BM25 + BGE-M3 retrieval.
+### Article 1: "Next.js App Router: Advanced SEO, Dynamic Metadata, and Web Vitals"
+- **URL**: https://abderrahman-essebyity.vercel.app/blog/nextjs-performance-and-seo-mastery
+- **Summary**: Actionable engineering patterns for Next.js App Router: Static Site Generation (`generateStaticParams`), dynamic metadata and OpenGraph cards, structured JSON-LD schemas (`BlogPosting`), and automated XML sitemaps for rapid search indexing.
 
-### Article 2: "Modern Web Performance & SEO in Next.js App Router"
-- **URL**: https://abderrahman-essebyity.vercel.app/blog/modern-web-performance-seo-nextjs-app-router
-- **Summary**: Actionable engineering patterns for Next.js App Router: Static Site Generation (SSG), dynamic OpenGraph images with `@vercel/og`, structured JSON-LD schemas, robots and sitemap routing, and sub-second Core Web Vitals.
+### Article 2: "Building Production-Grade RAG Pipelines with Hybrid Search and Reranking"
+- **URL**: https://abderrahman-essebyity.vercel.app/blog/building-production-rag-pipelines
+- **Summary**: Comprehensive guide to optimizing retrieval-augmented generation: combining BM25 sparse keyword search with dense vector embeddings via Reciprocal Rank Fusion (RRF), cross-encoder reranking, and production retrieval evaluation metrics (Hit Rate@K, MRR).
 
-### Article 3: "Real-Time Anomaly Detection in Distributed Networks Using River & Online Learning"
-- **URL**: https://abderrahman-essebyity.vercel.app/blog/real-time-anomaly-detection-river-online-learning
-- **Summary**: Architectural guide to deploying streaming ML with River's HalfSpaceTrees across 20+ autonomous agents communicating over XMPP, achieving sub-200ms consensus and self-healing resilience under 30% node failure.
+### Article 3: "Detecting Data and Concept Drift in Real-Time Machine Learning Systems"
+- **URL**: https://abderrahman-essebyity.vercel.app/blog/machine-learning-model-monitoring
+- **Summary**: Techniques for monitoring production ML models, distinguishing Data Drift from Concept Drift, tracking distribution shifts with statistical tests (Kolmogorov-Smirnov, PSI, Wasserstein, Chi-Square), and automating retraining triggers.
 
 ---
 

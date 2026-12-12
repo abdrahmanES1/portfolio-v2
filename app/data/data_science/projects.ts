@@ -103,7 +103,7 @@ export const projects: Project[] = [
     ],
     technologies: ["Scikit-learn", "Pandas", "KNN", "Streamlit"],
     imageUrl: "https://res.cloudinary.com/abdrahmanes/image/upload/c_fit,q_auto:eco,w_539/v1760030179/Portfolio-v2/movie_recommendation_sys.png",
-    url: "https://github.com/abdrahmanES1/Movie-Recommender-System/blob/master/requirements.txt",
+    url: "https://github.com/abdrahmanES1/Movie-Recommender-System",
     category: "Data_Science",
   },
   {

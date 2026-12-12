@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostSlugs, getPostBySlug, getAllPosts, getRelatedPosts } from "@/lib/blog";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import CodeBlockEnhancer from "./code-block-enhancer";
 import TableOfContents from "./table-of-contents";
 
@@ -28,8 +29,7 @@ export async function generateMetadata({
     };
   }
 
-  const siteUrl = "https://abderrahman-essebyity.vercel.app";
-  const canonicalUrl = `${siteUrl}/blog/${post.slug}`;
+  const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
 
   return {
     title: post.title,
@@ -40,7 +40,7 @@ export async function generateMetadata({
     authors: [{ name: post.author }],
     keywords: post.tags,
     openGraph: {
-      title: `${post.title} | Abderrahman ES-SEBYITY`,
+      title: `${post.title} | ${SITE_NAME}`,
       description: post.description,
       url: canonicalUrl,
       type: "article",
@@ -48,7 +48,7 @@ export async function generateMetadata({
       modifiedTime: post.updated || post.date,
       authors: [post.author],
       tags: post.tags,
-      siteName: "Abderrahman ES-SEBYITY Portfolio",
+      siteName: `${SITE_NAME} Portfolio`,
     },
     twitter: {
       card: "summary_large_image",
@@ -72,8 +72,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const hasToc = post.headings.length >= 2;
   const modifiedDate = post.updated || post.date;
 
-  const siteUrl = "https://abderrahman-essebyity.vercel.app";
-  const postUrl = `${siteUrl}/blog/${post.slug}`;
+  const postUrl = `${SITE_URL}/blog/${post.slug}`;
 
   // Structured Data (JSON-LD) for Google Search Rich Snippets
   const articleSchema = {
@@ -86,12 +85,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     author: {
       "@type": "Person",
       name: post.author,
-      url: siteUrl,
+      url: SITE_URL,
     },
     publisher: {
       "@type": "Person",
-      name: "Abderrahman ES-SEBYITY",
-      url: siteUrl,
+      name: SITE_NAME,
+      url: SITE_URL,
     },
     mainEntityOfPage: {
       "@type": "WebPage",
@@ -108,13 +107,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: siteUrl,
+        item: SITE_URL,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Blog",
-        item: `${siteUrl}/blog`,
+        item: `${SITE_URL}/blog`,
       },
       {
         "@type": "ListItem",

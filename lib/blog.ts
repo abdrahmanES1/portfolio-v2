@@ -27,7 +27,7 @@ export interface BlogPostMeta {
   author: string;
 }
 
-export interface BlogPost extends BlogPostMeta {
+interface BlogPost extends BlogPostMeta {
   contentHtml: string;
   rawContent: string;
   headings: TocHeading[];
@@ -132,7 +132,10 @@ function createMarkdownParser(headings: TocHeading[]): Marked {
   };
 
   renderer.link = function (token: Tokens.Link) {
-    const href = token.href || "#";
+    const rawHref = (token.href || "#").trim();
+    const href = /^(?:javascript|data|vbscript):/i.test(rawHref)
+      ? "#"
+      : rawHref;
     const title = token.title || "";
     const text = this.parser.parseInline(token.tokens);
     const isExternal = href.startsWith("http");
@@ -161,7 +164,7 @@ function createMarkdownParser(headings: TocHeading[]): Marked {
   return instance;
 }
 
-export function ensurePostsDirectory() {
+function ensurePostsDirectory() {
   if (!fs.existsSync(postsDirectory)) {
     fs.mkdirSync(postsDirectory, { recursive: true });
   }

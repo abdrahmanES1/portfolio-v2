@@ -1,5 +1,6 @@
 import React from "react";
 import CopyEmailButton from "./copy-email-button";
+import { AUTHOR_EMAIL } from "@/lib/site";
 
 function About() {
   return (
@@ -31,11 +32,11 @@ function About() {
             <span>Let’s connect — you can reach out to me anytime at</span>
             <a
               className="font-medium text-slate-200 hover:text-teal-300 focus-visible:text-teal-300"
-              href="mailto:abderrahman.essebyity@gmail.com"
+              href={`mailto:${AUTHOR_EMAIL}`}
             >
-              abderrahman.essebyity@gmail.com
+              {AUTHOR_EMAIL}
             </a>
-            <CopyEmailButton email="abderrahman.essebyity@gmail.com" />
+            <CopyEmailButton email={AUTHOR_EMAIL} />
           </div>
         </div>
       </div>

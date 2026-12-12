@@ -54,7 +54,7 @@ export const experiences: Experience[] = [
       "Python",
       "Django",
       "Django REST framework",
-      "Jwt",
+      "JWT",
       "Bootstrap",
       "Git",
     ],
@@ -66,11 +66,11 @@ export const experiences: Experience[] = [
     position: "Web Developer Intern",
     place: "PIXELLEADS",
     description: [
-      "Design, development of a blog manager .",
+      "Design, development of a blog manager.",
       "Production, integration and deployment of the product to users.",
       "Testing of achievements and correction of any anomalies.",
     ],
-    technologies: ["JavaScript", "React", "Node.js", "MongoDB", "Jwt", "Git"],
+    technologies: ["JavaScript", "React", "Node.js", "MongoDB", "JWT", "Git"],
     category: "Software",
   },
 ];
