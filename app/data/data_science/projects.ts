@@ -4,10 +4,11 @@ export const projects: Project[] = [
   {
     id: "proj-multilingual-agentic-rag",
     title: "Multilingual Agentic RAG System for Moroccan Public Services",
+    period: "Feb 2026 – Jul 2026",
     featured: true,
     summary:
       "Local single-GPU 11-stage Agentic RAG answering Moroccan public-service inquiries in Arabic, Darija, Arabizi, and French with NLI claim verification.",
-    metrics: ["0.289 Arabizi F1 (8.5x baseline)", "1 Consumer GPU"],
+    metrics: ["Master's Thesis", "0.289 Arabizi F1 (8.5x baseline)", "1 Consumer GPU"],
     description: [
       "End-to-End System Design: Architected an agentic RAG system answering Moroccan public-service questions in four languages (Modern Standard Arabic, Darija, Arabizi, French), running locally on a single consumer GPU with a 4B open-weights generator.",
       "Hybrid Retrieval: Built a retrieval pipeline combining BM25 and BGE-M3 dense rankings with Reciprocal Rank Fusion, followed by cross-encoder reranking for precision.",
@@ -33,6 +34,7 @@ export const projects: Project[] = [
   {
     id: "proj-automated-fact-checking",
     title: "Automated Fact-Checking Pipeline via LLM Fine-Tuning & RAG",
+    period: "Nov 2025 – Jul 2026",
     featured: true,
     summary:
       "Claim extraction and verification combining QLoRA fine-tuned Mistral-Nemo 12B with Gemini 2.5 Pro reasoning distillation and ChromaDB grounding.",
@@ -62,6 +64,7 @@ export const projects: Project[] = [
   {
     id: "proj-multi-agent-anomaly",
     title: "Distributed Multi-Agent Anomaly Detection System",
+    period: "Dec 2025 – Feb 2026",
     featured: true,
     summary:
       "Fault-tolerant fleet of 20+ autonomous XMPP agents running streaming HalfSpaceTrees ML with self-healing heartbeats and trust-weighted consensus.",
@@ -92,6 +95,7 @@ export const projects: Project[] = [
   {
     id: "proj-brain-tumor-cnn",
     title: "Brain Tumor Classification & Detection using Deep Learning",
+    period: "Nov 2025 – Jan 2026",
     description: [
       "Deep Learning Architecture: Developed a Convolutional Neural Network (CNN) for medical imaging analysis using TensorFlow and Keras.",
       "Transfer Learning: Leveraged the VGG16 architecture with pre-trained ImageNet weights (frozen base layers, last three layers fine-tuned) to optimize feature extraction and improve classification performance on limited MRI data.",

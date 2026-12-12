@@ -4,7 +4,7 @@ import {
 } from "./software";
 import { experiences as dataExp, projects as dataPro } from "./data_science";
 
-import { education } from "./education";
+import { certifications, education } from "./education";
 import { skills } from "./skills";
 
 const experiences = [...dataExp, ...softwareExp];
@@ -14,4 +14,4 @@ const projects = [...dataPro, ...softwarePro].sort((a, b) => {
   return bFeat - aFeat;
 });
 
-export { experiences, projects, education, skills };
+export { experiences, projects, education, certifications, skills };

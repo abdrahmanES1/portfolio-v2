@@ -4,6 +4,7 @@ export const projects: Project[] = [
   {
     id: "proj-magic-ui",
     title: "Magic UI — Open Source Contribution",
+    period: "May 2024 – Present",
     description: [
       "Integrated new components, enhancing the functionality and usability of the Magic UI library.",
       "Developed and maintained a linting system to ensure code quality and consistency across the project.",
@@ -18,6 +19,7 @@ export const projects: Project[] = [
   {
     id: "proj-estequiz",
     title: "EsteQuiz : University Exam Platform",
+    period: "Jan 2024 – Feb 2024",
     featured: true,
     summary:
       "Full-stack university exam platform with timed student assessments, automated grading workflows, and instructor administration.",
@@ -46,6 +48,7 @@ export const projects: Project[] = [
   {
     id: "proj-express-api-initializer",
     title: "Express API Initializer : npm package",
+    period: "Nov 2023",
     description:
       "Tool designed to streamline the process of generating Express.js applications",
     technologies: ["Commander", "TypeScript", "Node.js"],
@@ -55,8 +58,31 @@ export const projects: Project[] = [
     category: "Software",
   },
   {
+    id: "proj-find-your-pet",
+    title: "Find Your Pet Platform",
+    period: "Mar 2023 – Apr 2023",
+    summary:
+      "Full-stack web platform helping reunite lost or adoptable pets with their families.",
+    description: [
+      "Designed and developed a 'Find Your Pet' web platform helping reunite lost or adoptable animals with their families.",
+      "Built RESTful backend APIs with Django, Django REST Framework, PostgreSQL, and JWT authentication paired with a React.js and Tailwind CSS frontend.",
+    ],
+    technologies: [
+      "React.js",
+      "Tailwind CSS",
+      "Django",
+      "Django REST Framework",
+      "PostgreSQL",
+      "JWT",
+    ],
+    imageUrl: "",
+    url: "",
+    category: "Software",
+  },
+  {
     id: "proj-e-student-rent",
     title: "E Student Rent",
+    period: "May 2022 – Jun 2022",
     description: [
       "Full-stack student housing marketplace built with Next.js, React, Tailwind CSS, and Node.js/Express.",
       "Supports property listing creation, city and university filtering, and student rental discovery.",

@@ -1,5 +1,5 @@
 import { caseStudies } from "@/app/data/case-studies";
-import { education, experiences, projects, skills } from "@/app/data";
+import { certifications, education, experiences, projects, skills } from "@/app/data";
 import { PROFILE } from "@/app/data/profile";
 import type { BlogPostMeta, BlogRagSection } from "@/lib/blog";
 import { AUTHOR_EMAIL, RESUMES, SOCIALS } from "@/lib/site";
@@ -515,7 +515,7 @@ function buildFullCorpus(
     });
   }
 
-  // 10. Education & Certifications (using stable edu.id)
+  // 10. Education & Certifications (using stable edu.id & cert.id)
   for (const edu of education) {
     chunks.push({
       id: edu.id,
@@ -525,8 +525,23 @@ function buildFullCorpus(
       summary: edu.description
         ? `${edu.degree} at ${edu.school} (${edu.period}). ${edu.description}`
         : `${edu.degree} at ${edu.school} (${edu.period}).`,
-      body: `education degree university certificate ${edu.degree} ${edu.school} ${edu.period} ${edu.description || ""}`,
+      body: `education degree university ${edu.degree} ${edu.school} ${edu.period} ${edu.description || ""}`,
       tags: [edu.school, edu.period],
+      href: "/#education",
+    });
+  }
+
+  for (const cert of certifications) {
+    chunks.push({
+      id: cert.id,
+      groupKey: cert.id,
+      kind: "Education",
+      title: `${cert.title} — ${cert.issuer} (${cert.issued})`,
+      summary: cert.credentialId
+        ? `${cert.title} issued by ${cert.issuer} (${cert.issued}, Credential ID: ${cert.credentialId}).`
+        : `${cert.title} issued by ${cert.issuer} (${cert.issued}).`,
+      body: `license certification certificate ${cert.title} ${cert.issuer} ${cert.issued} ${cert.credentialId || ""}`,
+      tags: [cert.issuer, cert.issued],
       href: "/#education",
     });
   }

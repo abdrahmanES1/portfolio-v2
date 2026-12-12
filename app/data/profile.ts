@@ -25,8 +25,9 @@ export const HOMEPAGE_SECTIONS: HomepageSection[] = [
 
 export const PROFILE = {
   name: SITE_NAME,
-  headline: "Full-Stack Engineer & AI Systems Builder",
-  roleSubtitle: "Full-Stack Developer | Data Scientist",
+  headline: "AI/ML & Full-Stack Engineer",
+  roleSubtitle:
+    "AI/ML & Full-Stack Engineer | LLM Fine-Tuning (QLoRA) · RAG · Generative AI",
   location: "Morocco (UTC+1)",
   languages: ["English", "French", "Arabic"] as const,
   availability: "Available for freelance & contract projects",
