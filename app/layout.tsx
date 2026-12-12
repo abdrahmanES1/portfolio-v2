@@ -1,9 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import { AUTHOR_EMAIL, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
-const inter = Inter({ subsets: ["latin"], display: "swap" });
+import { getAllPosts } from "@/lib/blog";
+import CommandPalette from "@/app/components/command-palette";
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-jetbrains-mono",
+});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -88,16 +99,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const posts = await getAllPosts();
+
   return (
-    <html lang="en" className="scroll-smooth" data-scroll-behavior="smooth">
-      <body
-        className={`${inter.className} bg-sky-900 leading-relaxed text-slate-400 antialiased selection:bg-teal-300 selection:text-teal-900`}
-      >
+    <html
+      lang="en"
+      className={`scroll-smooth ${inter.variable} ${jetbrainsMono.variable}`}
+      data-scroll-behavior="smooth"
+    >
+      <body className="bg-sky-900 font-sans leading-relaxed text-slate-400 antialiased selection:bg-teal-300 selection:text-teal-900">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -151,6 +166,7 @@ export default function RootLayout({
           }}
         />
         {children}
+        <CommandPalette posts={posts} />
         <Analytics />
       </body>
     </html>

@@ -22,6 +22,7 @@ export const projects: Project[] = [
     ],
     imageUrl: "https://res.cloudinary.com/abdrahmanes/image/upload/c_fit,q_auto:eco,w_539/v1791932616/Portfolio-v2/agentic-rag-interface_yjh613.jpg",
     url: "",
+    caseStudySlug: "multilingual-agentic-rag",
     category: "Data_Science",
   },
   {
@@ -45,6 +46,7 @@ export const projects: Project[] = [
     collaborators: ["Hassan Aabidi", "Hamza Ouarir"],
     imageUrl: "", // Placeholder or leave empty if no image available yet
     url: "", // Add URL if available, otherwise can be empty or link to GitHub profile
+    caseStudySlug: "automated-fact-checking-slm-rag",
     category: "Data_Science",
   },
   {
@@ -69,6 +71,7 @@ export const projects: Project[] = [
     collaborators: ["Hamza Ouarir"],
     imageUrl: "",
     url: "",
+    caseStudySlug: "distributed-multi-agent-anomaly-detection",
     category: "Data_Science",
   },
   {
