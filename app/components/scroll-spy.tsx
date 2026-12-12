@@ -4,22 +4,32 @@ import { useEffect } from "react";
 
 export default function ScrollSpy() {
   useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>("main section[id]")
-    );
     const navLinks = Array.from(
       document.querySelectorAll<HTMLAnchorElement>("nav ul li a[href^='#']")
     );
+    const navIds = new Set(
+      navLinks
+        .map((link) => link.getAttribute("href")?.slice(1) || "")
+        .filter(Boolean)
+    );
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("main section[id]")
+    ).filter((section) => navIds.has(section.id));
 
     if (sections.length === 0 || navLinks.length === 0) return;
 
     const setActiveSection = (id: string) => {
       navLinks.forEach((link) => {
-        link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
+        const isActive = link.getAttribute("href") === `#${id}`;
+        link.classList.toggle("active", isActive);
+        if (isActive) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
       });
     };
 
-    // Highlight first section on initial load
     setActiveSection(sections[0].id);
 
     const observer = new IntersectionObserver(

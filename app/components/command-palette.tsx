@@ -3,8 +3,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { caseStudies } from "@/app/data/case-studies";
+import { HOMEPAGE_SECTIONS, PROFILE } from "@/app/data/profile";
 import type { BlogPostMeta } from "@/lib/blog";
-import { AUTHOR_EMAIL, SOCIAL_LINKS } from "@/lib/site";
+import { AUTHOR_EMAIL, RESUMES, SOCIALS } from "@/lib/site";
 
 interface CommandPaletteProps {
   posts: BlogPostMeta[];
@@ -133,14 +134,16 @@ export default function CommandPalette({ posts }: CommandPaletteProps) {
       keywords: `${post.description} ${post.tags.join(" ")} blog article`,
       perform: () => navigate(`/blog/${post.slug}`),
     })),
-    {
-      id: "nav-rag",
-      group: "Navigation",
-      title: "Ask Portfolio (RAG Explorer)",
-      subtitle: "Hybrid BM25 + RRF search over projects & blog",
-      keywords: "rag search ask explorer bm25",
-      perform: focusRag,
-    },
+    ...HOMEPAGE_SECTIONS.map((section) => ({
+      id: `nav-${section.id}`,
+      group: "Navigation" as const,
+      title: section.label,
+      keywords: `${section.label} ${section.navLabel} ${section.id}`,
+      perform:
+        section.id === "rag-explorer"
+          ? focusRag
+          : () => navigate(`/#${section.id}`),
+    })),
     {
       id: "nav-home",
       group: "Navigation",
@@ -156,25 +159,16 @@ export default function CommandPalette({ posts }: CommandPaletteProps) {
       perform: () => navigate("/blog"),
     },
     {
-      id: "nav-projects",
-      group: "Navigation",
-      title: "Projects Section",
-      keywords: "projects ai software",
-      perform: () => navigate("/#projects"),
-    },
-    {
-      id: "nav-experience",
-      group: "Navigation",
-      title: "Experience Section",
-      keywords: "experience work history",
-      perform: () => navigate("/#experience"),
-    },
-    {
-      id: "nav-skills",
-      group: "Navigation",
-      title: "Skills Section",
-      keywords: "skills stack tech",
-      perform: () => navigate("/#skills"),
+      id: "act-start-project",
+      group: "Actions",
+      title: "Start a Project (Email)",
+      subtitle: AUTHOR_EMAIL,
+      keywords: "hire client project inquiry email",
+      shortcut: "Email",
+      perform: () =>
+        openExternal(
+          `mailto:${AUTHOR_EMAIL}?subject=${encodeURIComponent(PROFILE.inquirySubject)}`
+        ),
     },
     {
       id: "act-copy-email",
@@ -195,35 +189,32 @@ export default function CommandPalette({ posts }: CommandPaletteProps) {
     {
       id: "act-resume-swe",
       group: "Actions",
-      title: "Open Software Engineering Résumé (PDF)",
+      title: `${RESUMES.swe.label} (PDF)`,
       keywords: "resume cv software engineering pdf",
       shortcut: "PDF",
-      perform: () => openExternal("/resume-SWE.pdf"),
+      perform: () => openExternal(RESUMES.swe.href),
     },
     {
       id: "act-resume-ds",
       group: "Actions",
-      title: "Open Data Science & AI Résumé (PDF)",
+      title: `${RESUMES.dataScience.label} (PDF)`,
       keywords: "resume cv data science ai ml pdf",
       shortcut: "PDF",
-      perform: () => openExternal("/resume-Data_Science.pdf"),
+      perform: () => openExternal(RESUMES.dataScience.href),
     },
     {
       id: "act-github",
       group: "Actions",
       title: "GitHub Profile",
       keywords: "github code repos",
-      perform: () => openExternal(SOCIAL_LINKS[1] || "https://github.com/abdrahmanES1"),
+      perform: () => openExternal(SOCIALS.github),
     },
     {
       id: "act-linkedin",
       group: "Actions",
       title: "LinkedIn Profile",
       keywords: "linkedin social profile",
-      perform: () =>
-        openExternal(
-          SOCIAL_LINKS[0] || "https://www.linkedin.com/in/abderrahman-essebyity/"
-        ),
+      perform: () => openExternal(SOCIALS.linkedin),
     },
     {
       id: "act-rss",

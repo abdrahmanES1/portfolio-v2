@@ -1,7 +1,6 @@
 import React from "react";
 import Header from "./components/header";
 import About from "./components/about";
-import RagExplorer from "./components/rag-explorer";
 import Experiences from "./components/experiences";
 import Projects from "./components/projects";
 import Skills from "./components/skills";
@@ -9,6 +8,7 @@ import Education from "./components/education";
 import Footer from "./components/footer";
 import Writings from "./components/writings";
 import ScrollSpy from "./components/scroll-spy";
+import RagExplorer from "./components/rag-explorer";
 import { experiences, projects, skills, education } from "@/app/data";
 import { getAllPosts, getBlogRagSections } from "@/lib/blog";
 
@@ -19,7 +19,7 @@ export default async function Home() {
   ]);
 
   return (
-    <div className="mx-auto min-h-screen max-w-screen-xl px-6 py-12 font-sans md:px-12 md:py-20 lg:px-24 lg:py-0">
+    <div className="mx-auto min-h-screen max-w-[1440px] px-6 py-12 font-sans md:px-12 md:py-16 lg:px-14 lg:py-0 xl:px-16">
       <ScrollSpy />
       <a
         href="#content"
@@ -27,20 +27,18 @@ export default async function Home() {
       >
         Skip to Content
       </a>
-      <div className="lg:flex lg:justify-between lg:gap-4">
+      <div className="lg:grid lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(320px,380px)_minmax(0,1fr)] xl:gap-16">
         <Header />
-        <main id="content" className="pt-24 lg:w-1/2 lg:py-24">
+        <main id="content" className="min-w-0 pt-16 lg:py-16 xl:py-20">
           <About />
-          <RagExplorer posts={posts} blogSections={blogSections} />
-          <Skills skills={skills} />
-          <Experiences experiences={experiences} />
-          <Education education={education} />
           <Projects projects={projects} />
+          <Experiences experiences={experiences} />
+          <Skills skills={skills} />
+          <Education education={education} />
           <Writings posts={posts} />
+          <RagExplorer posts={posts} blogSections={blogSections} />
           <Footer />
         </main>
-        <div>
-        </div>
       </div>
     </div>
   );

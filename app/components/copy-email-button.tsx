@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 interface CopyEmailButtonProps {
   email: string;
@@ -44,6 +45,7 @@ export default function CopyEmailButton({ email }: CopyEmailButtonProps) {
   }, []);
 
   const handleCopy = () => {
+    trackEvent("copy_email");
     void copyText(email).then(() => {
       setCopied(true);
       if (timerRef.current !== null) {

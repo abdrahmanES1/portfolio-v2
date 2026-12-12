@@ -11,11 +11,11 @@ interface RagExplorerProps {
 }
 
 const EXAMPLE_PROMPTS = [
+  "What services do you offer for freelance or contract clients?",
   "Who is Abderrahman and where is he based?",
   "How can I contact you or download your CV?",
   "How did you handle Arabizi & Darija in RAG?",
   "What is your work experience and education?",
-  "Why does Reciprocal Rank Fusion avoid score normalization?",
 ];
 
 export default function RagExplorer({ posts, blogSections }: RagExplorerProps) {
@@ -66,11 +66,10 @@ export default function RagExplorer({ posts, blogSections }: RagExplorerProps) {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-4">
           <div>
             <h2 className="text-sm font-bold uppercase tracking-widest text-slate-200">
-              Portfolio RAG Explorer
+              Ask My Portfolio
             </h2>
             <p className="mt-1 text-xs text-slate-400">
-              Client-side BM25F + char-trigram cosine + RRF reranking across{" "}
-              {result.corpusSize} portfolio &amp; blog chunks.
+              Search services, projects, experience, and {result.corpusSize} indexed portfolio &amp; blog chunks locally.
             </p>
           </div>
           <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-teal-300">
