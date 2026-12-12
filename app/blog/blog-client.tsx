@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BlogPostMeta } from "@/lib/blog";
 
 interface BlogClientProps {
@@ -11,22 +12,56 @@ interface BlogClientProps {
 const CATEGORIES = ["All", "AI", "Software", "Data Science"] as const;
 
 export default function BlogClient({ initialPosts }: BlogClientProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const urlCategory = searchParams.get("category");
+  const selectedCategory =
+    urlCategory && CATEGORIES.includes(urlCategory as (typeof CATEGORIES)[number])
+      ? urlCategory
+      : "All";
+  const selectedTag = searchParams.get("tag") || "";
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  const filteredPosts = useMemo(() => {
-    return initialPosts.filter((post) => {
-      const matchesCategory =
-        selectedCategory === "All" || post.category === selectedCategory;
-      const query = searchQuery.toLowerCase().trim();
-      const matchesSearch =
-        !query ||
-        post.title.toLowerCase().includes(query) ||
-        post.description.toLowerCase().includes(query) ||
-        post.tags.some((tag) => tag.toLowerCase().includes(query));
-      return matchesCategory && matchesSearch;
-    });
-  }, [initialPosts, selectedCategory, searchQuery]);
+  const updateParams = (nextCategory: string, nextTag: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextCategory && nextCategory !== "All") {
+      params.set("category", nextCategory);
+    } else {
+      params.delete("category");
+    }
+    if (nextTag) {
+      params.set("tag", nextTag);
+    } else {
+      params.delete("tag");
+    }
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
+  const toggleTag = (tag: string) => {
+    const nextTag =
+      selectedTag.toLowerCase() === tag.toLowerCase() ? "" : tag;
+    updateParams(selectedCategory, nextTag);
+  };
+
+  const normalizedTag = selectedTag.toLowerCase().trim();
+  const query = searchQuery.toLowerCase().trim();
+
+  const filteredPosts = initialPosts.filter((post) => {
+    const matchesCategory =
+      selectedCategory === "All" || post.category === selectedCategory;
+    const matchesTag =
+      !normalizedTag ||
+      post.tags.some((tag) => tag.toLowerCase() === normalizedTag);
+    const matchesSearch =
+      !query ||
+      post.title.toLowerCase().includes(query) ||
+      post.description.toLowerCase().includes(query) ||
+      post.tags.some((tag) => tag.toLowerCase().includes(query));
+    return matchesCategory && matchesTag && matchesSearch;
+  });
 
   const getCategoryBadgeClass = (category: string) => {
     switch (category) {
@@ -53,7 +88,7 @@ export default function BlogClient({ initialPosts }: BlogClientProps) {
               <button
                 key={category}
                 type="button"
-                onClick={() => setSelectedCategory(category)}
+                onClick={() => updateParams(category, selectedTag)}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide transition-all ${
                   isSelected
                     ? "bg-teal-400 text-sky-950 shadow-md shadow-teal-500/20"
@@ -92,14 +127,31 @@ export default function BlogClient({ initialPosts }: BlogClientProps) {
         </div>
       </div>
 
+      {/* Active Tag Filter Pill */}
+      {selectedTag && (
+        <div className="flex items-center gap-2 text-xs text-slate-400">
+          <span>Filtered by tag:</span>
+          <button
+            type="button"
+            onClick={() => updateParams(selectedCategory, "")}
+            className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/40 bg-teal-500/10 px-3 py-1 font-mono text-teal-300 transition hover:border-teal-400 hover:bg-teal-500/20"
+            aria-label={`Clear tag filter ${selectedTag}`}
+          >
+            <span>#{selectedTag}</span>
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      )}
+
       {/* Posts Listing */}
       {filteredPosts.length === 0 ? (
         <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-12 text-center">
           <p className="text-slate-400">No articles found matching your criteria.</p>
           <button
+            type="button"
             onClick={() => {
-              setSelectedCategory("All");
               setSearchQuery("");
+              updateParams("All", "");
             }}
             className="mt-4 text-xs font-medium text-teal-300 underline hover:text-teal-200"
           >
@@ -145,15 +197,25 @@ export default function BlogClient({ initialPosts }: BlogClientProps) {
               </p>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap gap-1.5">
-                  {post.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded bg-slate-800/90 px-2 py-0.5 text-[11px] font-mono text-slate-400"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
+                <div className="relative z-10 flex flex-wrap gap-1.5">
+                  {post.tags.map((tag) => {
+                    const isActiveTag =
+                      selectedTag.toLowerCase() === tag.toLowerCase();
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => toggleTag(tag)}
+                        className={`rounded px-2 py-0.5 text-[11px] font-mono transition-colors ${
+                          isActiveTag
+                            ? "border border-teal-400/60 bg-teal-500/15 text-teal-300"
+                            : "bg-slate-800/90 text-slate-400 hover:bg-slate-700/80 hover:text-teal-300"
+                        }`}
+                      >
+                        #{tag}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <span className="inline-flex items-center text-xs font-semibold text-teal-300 group-hover:translate-x-1 transition-transform">

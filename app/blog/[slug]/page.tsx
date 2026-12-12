@@ -2,8 +2,9 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPostSlugs, getPostBySlug, getAllPosts } from "@/lib/blog";
-import CopyCodeListener from "./copy-code-listener";
+import { getPostSlugs, getPostBySlug, getAllPosts, getRelatedPosts } from "@/lib/blog";
+import CodeBlockEnhancer from "./code-block-enhancer";
+import TableOfContents from "./table-of-contents";
 
 interface BlogPostPageProps {
   params: Promise<{
@@ -44,6 +45,7 @@ export async function generateMetadata({
       url: canonicalUrl,
       type: "article",
       publishedTime: post.date,
+      modifiedTime: post.updated || post.date,
       authors: [post.author],
       tags: post.tags,
       siteName: "Abderrahman ES-SEBYITY Portfolio",
@@ -66,9 +68,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   const allPosts = await getAllPosts();
-  const relatedPosts = allPosts
-    .filter((p) => p.slug !== post.slug)
-    .slice(0, 2);
+  const relatedPosts = getRelatedPosts(post, allPosts, 2);
+  const hasToc = post.headings.length >= 2;
+  const modifiedDate = post.updated || post.date;
 
   const siteUrl = "https://abderrahman-essebyity.vercel.app";
   const postUrl = `${siteUrl}/blog/${post.slug}`;
@@ -80,7 +82,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: modifiedDate,
     author: {
       "@type": "Person",
       name: post.author,
@@ -138,7 +140,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   return (
     <>
-      <CopyCodeListener />
+      <CodeBlockEnhancer />
 
       {/* JSON-LD Schemas */}
       <script
@@ -150,8 +152,20 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <div className="mx-auto min-h-screen max-w-3xl px-6 py-12 font-sans md:px-8 md:py-20 lg:py-24">
-        {/* Navigation Breadcrumb */}
+      <div
+        className={`mx-auto min-h-screen px-6 py-12 font-sans md:px-10 md:py-20 lg:px-12 lg:py-24 ${
+          hasToc ? "max-w-screen-xl" : "max-w-4xl"
+        }`}
+      >
+        <div
+          className={
+            hasToc
+              ? "mx-auto max-w-4xl xl:max-w-none xl:grid xl:grid-cols-[minmax(0,52rem)_15rem] xl:justify-between xl:gap-12"
+              : undefined
+          }
+        >
+          <div className="min-w-0">
+            {/* Navigation Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-10 flex items-center justify-between">
           <Link
             href="/blog"
@@ -199,6 +213,21 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 year: "numeric",
               })}
             </time>
+            {post.updated && post.updated !== post.date && (
+              <>
+                <span className="text-slate-500">•</span>
+                <span className="text-slate-400">
+                  Updated{" "}
+                  <time dateTime={post.updated}>
+                    {new Date(post.updated).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </time>
+                </span>
+              </>
+            )}
             <span className="text-slate-500">•</span>
             <span className="text-slate-400">{post.readingTime}</span>
           </div>
@@ -212,7 +241,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </p>
 
           <div className="mt-6 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-teal-400 to-sky-500 font-bold text-sky-950">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/80 text-xs font-semibold tracking-wider text-slate-200">
               AE
             </div>
             <div>
@@ -224,8 +253,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
         </header>
 
+        {/* Inline TOC on mobile/tablet */}
+        {hasToc && (
+          <div className="mb-8 xl:hidden">
+            <TableOfContents headings={post.headings} variant="inline" />
+          </div>
+        )}
+
         {/* Article Body */}
-        <article className="prose prose-invert prose-teal max-w-none prose-headings:scroll-mt-24 prose-headings:font-bold prose-headings:text-slate-100 prose-p:leading-relaxed prose-p:text-slate-300 prose-a:text-teal-300 prose-a:no-underline hover:prose-a:underline prose-code:text-teal-300 prose-pre:bg-transparent prose-pre:p-0">
+        <article className="prose prose-invert prose-teal max-w-none prose-headings:scroll-mt-24 prose-headings:font-bold prose-headings:text-slate-100 prose-p:leading-relaxed prose-p:text-slate-300 prose-a:text-teal-300 prose-a:no-underline hover:prose-a:underline prose-pre:bg-transparent prose-pre:p-0">
           <div
             dangerouslySetInnerHTML={{ __html: post.contentHtml }}
           />
@@ -237,12 +273,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             Tags:
           </span>
           {post.tags.map((tag) => (
-            <span
+            <Link
               key={tag}
-              className="rounded-md border border-slate-800 bg-slate-900/60 px-2.5 py-1 text-xs text-slate-300 font-mono"
+              href={`/blog?tag=${encodeURIComponent(tag)}`}
+              className="rounded-md border border-slate-800 bg-slate-900/60 px-2.5 py-1 text-xs text-slate-300 font-mono transition-colors hover:border-teal-400/60 hover:text-teal-300"
             >
               #{tag}
-            </span>
+            </Link>
           ))}
         </div>
 
@@ -278,7 +315,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         {/* Author bio card */}
         <div className="mt-12 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 md:p-8">
           <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-teal-400 to-sky-500 text-lg font-bold text-sky-950">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/80 text-base font-semibold tracking-wider text-slate-200">
               AE
             </div>
             <div>
@@ -338,6 +375,16 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           </div>
         )}
+          </div>
+
+          {hasToc && (
+            <aside className="hidden xl:block">
+              <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto">
+                <TableOfContents headings={post.headings} variant="sidebar" />
+              </div>
+            </aside>
+          )}
+        </div>
       </div>
     </>
   );

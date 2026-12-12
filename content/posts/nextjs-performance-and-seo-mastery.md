@@ -17,8 +17,7 @@ In Next.js 14 App Router, building for optimal SEO and rapid indexing requires m
 
 When publishing content pages such as articles, case studies, or documentation, serving pre-rendered HTML guarantees that crawlers get full body text on the very first HTTP packet.
 
-```tsx
-// app/blog/[slug]/page.tsx
+```tsx title="app/blog/[slug]/page.tsx" {3-6}
 import { getPostSlugs, getPostBySlug } from "@/lib/blog";
 
 export async function generateStaticParams() {
@@ -41,7 +40,7 @@ By exporting `generateStaticParams()`, Next.js compiles every post directly into
 
 Search engines and social platforms expect complete meta tags. App Router makes this straightforward using the `generateMetadata` function:
 
-```tsx
+```tsx title="app/blog/[slug]/page.tsx" {12-19}
 import type { Metadata } from "next";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
@@ -80,7 +79,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
 Structured data helps search engines understand the entity hierarchy of your content. Embedding a `BlogPosting` schema drastically increases the likelihood of scoring Google Rich Snippets in Search Engine Results Pages (SERPs):
 
-```tsx
+```tsx title="app/blog/[slug]/page.tsx" {4-16}
 export default async function BlogPostPage({ params }: { params: { slug: string } }) {
   const post = await getPostBySlug(params.slug);
   
@@ -116,7 +115,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
 
 Rather than manually managing static XML files, Next.js allows you to return typed sitemaps in `app/sitemap.ts`. Search engines poll this endpoint to discover new and updated routes immediately:
 
-```ts
+```ts title="app/sitemap.ts" {7-12}
 import { MetadataRoute } from "next";
 import { getAllPosts } from "@/lib/blog";
 

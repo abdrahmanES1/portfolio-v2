@@ -10,18 +10,20 @@ interface CategorySelectorProps {
   getCategory: (cat: ProjectFilterCategory) => void;
   selectedCategory: ProjectFilterCategory;
   counts?: Partial<Record<ProjectFilterCategory, number>>;
+  ariaLabel?: string;
 }
 
 function CategorySelector({
   getCategory,
   selectedCategory,
   counts,
+  ariaLabel = "Filter by domain",
 }: CategorySelectorProps) {
   return (
     <div
       className="mt-4 flex flex-wrap items-center gap-2"
       role="group"
-      aria-label="Filter projects by domain"
+      aria-label={ariaLabel}
     >
       {PROJECT_FILTER_CATEGORIES.map((cat) => {
         const isSelected = selectedCategory === cat;
@@ -30,6 +32,7 @@ function CategorySelector({
           <button
             key={cat}
             type="button"
+            aria-pressed={isSelected}
             onClick={() => getCategory(cat)}
             className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold tracking-wide transition-all ${
               isSelected
@@ -40,7 +43,7 @@ function CategorySelector({
             <span>{CATEGORY_LABELS[cat]}</span>
             {count !== undefined && (
               <span
-                className={`ml-1.5 rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
                   isSelected
                     ? "bg-sky-950/20 text-sky-950"
                     : "bg-slate-700 text-slate-400"

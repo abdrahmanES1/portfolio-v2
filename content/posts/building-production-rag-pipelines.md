@@ -21,7 +21,7 @@ Dense vector embeddings (such as `text-embedding-3-small` or open-weight models 
 2. **Rare industry jargon or acronyms** not prevalent in the training corpus.
 3. **Exact entity negation or exact phrase matches**.
 
-```python
+```python title="dense_retrieval.py"
 # A common issue with pure cosine similarity retrieval
 from langchain_community.vectorstores import Qdrant
 from langchain_openai import OpenAIEmbeddings
@@ -37,7 +37,7 @@ embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
 
 To overcome this, production systems pair **sparse lexical search (BM25)** with **dense semantic search**, followed by **Reciprocal Rank Fusion (RRF)**:
 
-```python
+```python title="rrf_fusion.py" {5-9}
 def reciprocal_rank_fusion(dense_results: list[str], sparse_results: list[str], k: int = 60) -> dict[str, float]:
     """Combines rankings from dense and sparse search using RRF."""
     rrf_scores = {}
@@ -55,6 +55,9 @@ def reciprocal_rank_fusion(dense_results: list[str], sparse_results: list[str], 
 
 RRF avoids the problem of score normalization across different vector spaces and scoring mechanisms. Instead of attempting to normalize cosine similarities (ranging from -1 to 1) with arbitrary BM25 scores (ranging from 0 to ∞), RRF operates strictly on the ordinal rank position of each candidate.
 
+> [!TIP]
+> Start with `k = 60` as a baseline smoothing constant, and retrieve 20–30 candidates per retriever before fusing—this gives the downstream cross-encoder enough recall without inflating latency.
+
 ---
 
 ## Cross-Encoder Reranking
@@ -63,7 +66,7 @@ Retrieving the top 30 candidates with hybrid fusion and feeding all of them dire
 
 A **Cross-Encoder model** (e.g., `bge-reranker-large` or Cohere Rerank) scores the query and candidate chunk jointly, computing full token-to-token cross-attention:
 
-```python
+```python title="reranker.py" {3,7}
 from sentence_transformers import CrossEncoder
 
 reranker = CrossEncoder("BAAI/bge-reranker-large")

@@ -3,7 +3,6 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import { SITE_URL, SOCIAL_LINKS } from "@/lib/site";
-import MouseSpotlight from "@/app/components/mouse-spotlight";
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const viewport: Viewport = {
@@ -55,14 +54,6 @@ export const metadata: Metadata = {
     siteName: "Abderrahman ES-SEBYITY Portfolio",
     locale: "en_US",
     type: "website",
-    images: [
-      {
-        url: "https://res.cloudinary.com/abdrahmanes/image/upload/v1759856685/open_graph_portfolio.webp",
-        width: 1200,
-        height: 630,
-        alt: "Abderrahman ES-SEBYITY Portfolio",
-      },
-    ],
   },
   verification: {
     google: "Fsq5faJJNRmDz1gQ1qOmg7lkYphlTbzlZHaJNCqyDRc"
@@ -72,8 +63,7 @@ export const metadata: Metadata = {
     title: "Abderrahman ES-SEBYITY | Full-Stack Developer & Data Scientist",
     description:
       "Full-Stack Developer & Data Scientist. React, Next.js, Python, AI/ML.",
-    creator: "@abdrahmanES1", // Assuming existing handle or just name
-    images: ["https://res.cloudinary.com/abdrahmanes/image/upload/v1759856685/open_graph_portfolio.webp"],
+    creator: "@abdrahmanES1",
   },
   icons: {
     icon: ["/icons/favicon.ico"],
@@ -108,7 +98,6 @@ export default function RootLayout({
       <body
         className={`${inter.className} bg-sky-900 leading-relaxed text-slate-400 antialiased selection:bg-teal-300 selection:text-teal-900`}
       >
-        <MouseSpotlight />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

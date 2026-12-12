@@ -29,7 +29,7 @@ export default function Writings({ posts = [] }: WritingsProps) {
       className="mb-16 scroll-mt-16 md:mb-24 lg:mb-36 lg:scroll-mt-24"
       aria-label="Blog posts"
     >
-      <div className="sticky top-0 z-20 -mx-6 mb-4 w-screen px-6 py-5 backdrop-blur md:-mx-12 md:px-12 lg:relative lg:top-auto lg:mx-auto lg:w-full lg:px-0 lg:py-0">
+      <div className="sticky top-0 z-20 -mx-6 mb-4 w-screen bg-sky-900/80 px-6 py-5 backdrop-blur md:-mx-12 md:px-12 lg:relative lg:top-auto lg:mx-auto lg:w-full lg:bg-transparent lg:px-0 lg:py-0">
         <h2 className="text-sm font-bold uppercase tracking-widest text-slate-200">
           Writing
         </h2>
@@ -92,12 +92,13 @@ export default function Writings({ posts = [] }: WritingsProps) {
 
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {post.tags.map((tag) => (
-                        <span
+                        <Link
                           key={tag}
-                          className="rounded bg-teal-400/10 px-2 py-0.5 text-[11px] font-mono text-teal-300"
+                          href={`/blog?tag=${encodeURIComponent(tag)}`}
+                          className="relative z-20 rounded bg-teal-400/10 px-2 py-0.5 text-[11px] font-mono text-teal-300 transition-colors hover:bg-teal-400/20 hover:text-teal-200"
                         >
                           #{tag}
-                        </span>
+                        </Link>
                       ))}
                     </div>
                   </div>

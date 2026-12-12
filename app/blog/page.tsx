@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllPosts } from "@/lib/blog";
@@ -30,7 +30,7 @@ export default async function BlogIndexPage() {
   const posts = await getAllPosts();
 
   return (
-    <div className="mx-auto min-h-screen max-w-4xl px-6 py-12 font-sans md:px-12 md:py-20 lg:py-24">
+    <div className="mx-auto min-h-screen max-w-5xl px-6 py-12 font-sans md:px-12 md:py-20 lg:py-24">
       {/* Top Breadcrumb / Back Link */}
       <div className="mb-10 flex items-center justify-between">
         <Link
@@ -85,7 +85,9 @@ export default async function BlogIndexPage() {
 
       {/* Interactive Posts & Filter Component */}
       <main>
-        <BlogClient initialPosts={posts} />
+        <Suspense fallback={null}>
+          <BlogClient initialPosts={posts} />
+        </Suspense>
       </main>
     </div>
   );
