@@ -2,21 +2,23 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import type { BlogPostMeta } from "@/lib/blog";
+import type { BlogPostMeta, BlogRagSection } from "@/lib/blog";
 import { runPortfolioRag } from "@/lib/portfolio-rag";
 
 interface RagExplorerProps {
   posts: BlogPostMeta[];
+  blogSections: BlogRagSection[];
 }
 
 const EXAMPLE_PROMPTS = [
+  "Who is Abderrahman and where is he based?",
+  "How can I contact you or download your CV?",
   "How did you handle Arabizi & Darija in RAG?",
-  "What benchmarks did the multi-agent system hit?",
-  "Full-stack Next.js and Django experience",
-  "How do you detect ML drift in production?",
+  "What is your work experience and education?",
+  "Why does Reciprocal Rank Fusion avoid score normalization?",
 ];
 
-export default function RagExplorer({ posts }: RagExplorerProps) {
+export default function RagExplorer({ posts, blogSections }: RagExplorerProps) {
   const [query, setQuery] = useState(EXAMPLE_PROMPTS[0]);
   const [rrfK, setRrfK] = useState<number>(60);
   const [showTrace, setShowTrace] = useState(false);
@@ -37,7 +39,21 @@ export default function RagExplorer({ posts }: RagExplorerProps) {
     };
   }, []);
 
-  const result = runPortfolioRag(query, posts, rrfK);
+  const result = runPortfolioRag(query, posts, blogSections, rrfK);
+
+  const confidenceLabel = result.abstained
+    ? "Abstained (low confidence)"
+    : result.confidence === "high"
+      ? "Grounded · High confidence"
+      : result.confidence === "medium"
+        ? "Grounded · Medium confidence"
+        : "Grounded · Low confidence";
+
+  const confidenceClass = result.abstained
+    ? "text-amber-300"
+    : result.confidence === "high"
+      ? "text-emerald-300"
+      : "text-teal-300";
 
   return (
     <section
@@ -53,21 +69,19 @@ export default function RagExplorer({ posts }: RagExplorerProps) {
               Portfolio RAG Explorer
             </h2>
             <p className="mt-1 text-xs text-slate-400">
-              Live client-side hybrid retrieval (BM25 + concept matching + RRF) over projects, experience, and articles.
+              Client-side BM25F + char-trigram cosine + RRF reranking across{" "}
+              {result.corpusSize} portfolio &amp; blog chunks.
             </p>
           </div>
           <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-teal-300">
-            BM25 + RRF
+            BM25F + Cosine + RRF
           </span>
         </div>
 
         {/* Query Input */}
-        <form
-          onSubmit={(e) => e.preventDefault()}
-          className="mt-4"
-        >
+        <form onSubmit={(e) => e.preventDefault()} className="mt-4">
           <label htmlFor="rag-query-input" className="sr-only">
-            Ask a question about my portfolio
+            Ask anything about Abderrahman&apos;s portfolio
           </label>
           <div className="relative">
             <input
@@ -76,7 +90,7 @@ export default function RagExplorer({ posts }: RagExplorerProps) {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ask about RAG, Arabizi, multi-agent consensus, Next.js, or Django..."
+              placeholder="Ask about bio, contact, CV, experience, skills, RAG, or blog articles..."
               className="w-full rounded-lg border border-slate-700/80 bg-slate-900/90 px-4 py-2.5 pr-20 font-sans text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-teal-400 focus:ring-1 focus:ring-teal-400"
             />
             {query && (
@@ -118,14 +132,19 @@ export default function RagExplorer({ posts }: RagExplorerProps) {
             <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal-300">
               Route: {result.routedIntent}
             </span>
-            <span
-              className={`font-mono text-[11px] ${
-                result.abstained ? "text-amber-300" : "text-emerald-300"
-              }`}
-            >
-              {result.abstained ? "Abstained (low confidence)" : "Grounded"}
+            <span className={`font-mono text-[11px] ${confidenceClass}`}>
+              {confidenceLabel}
             </span>
           </div>
+
+          {result.fuzzyCorrections.length > 0 && (
+            <p className="mb-2 font-mono text-[11px] text-sky-300">
+              Typo corrected:{" "}
+              {result.fuzzyCorrections
+                .map((c) => `${c.from} -> ${c.to}`)
+                .join(", ")}
+            </p>
+          )}
 
           <p className="text-sm leading-relaxed text-slate-200">
             {result.answer}
@@ -138,7 +157,9 @@ export default function RagExplorer({ posts }: RagExplorerProps) {
               </p>
               <ul className="space-y-1.5">
                 {result.citations.map((citation) => {
-                  const isExternal = citation.href.startsWith("http");
+                  const isExternal =
+                    citation.href.startsWith("http") ||
+                    citation.href.endsWith(".pdf");
                   const linkContent = (
                     <span className="flex items-center justify-between gap-2">
                       <span className="min-w-0 truncate">
@@ -190,7 +211,9 @@ export default function RagExplorer({ posts }: RagExplorerProps) {
             aria-expanded={showTrace}
             className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-slate-400 transition hover:text-teal-300"
           >
-            <span>{showTrace ? "Hide Retrieval Trace" : "Inspect Retrieval Trace"}</span>
+            <span>
+              {showTrace ? "Hide Retrieval Trace" : "Inspect Retrieval Trace"}
+            </span>
             <span aria-hidden="true">{showTrace ? "−" : "+"}</span>
           </button>
 
@@ -219,7 +242,7 @@ export default function RagExplorer({ posts }: RagExplorerProps) {
           <div className="mt-3 overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/70 p-3">
             {result.expandedTerms.length > 0 && (
               <p className="mb-2 font-mono text-[11px] text-slate-400">
-                Expanded tokens:{" "}
+                Expanded stems:{" "}
                 <span className="text-slate-300">
                   {result.expandedTerms.join(", ")}
                 </span>
@@ -234,10 +257,12 @@ export default function RagExplorer({ posts }: RagExplorerProps) {
                 <thead>
                   <tr className="border-b border-slate-800 text-slate-400">
                     <th className="py-1.5 pr-3 font-semibold">Candidate</th>
-                    <th className="py-1.5 px-2 font-semibold">BM25</th>
-                    <th className="py-1.5 px-2 font-semibold">Concept</th>
+                    <th className="py-1.5 px-2 font-semibold">BM25F</th>
+                    <th className="py-1.5 px-2 font-semibold">Cosine</th>
+                    <th className="py-1.5 px-2 font-semibold">RRF</th>
+                    <th className="py-1.5 px-2 font-semibold">Cov</th>
                     <th className="py-1.5 pl-2 font-semibold text-teal-300">
-                      RRF
+                      Rerank
                     </th>
                   </tr>
                 </thead>
@@ -255,15 +280,23 @@ export default function RagExplorer({ posts }: RagExplorerProps) {
                         )}
                       </td>
                       <td className="py-1.5 px-2 whitespace-nowrap text-slate-400">
-                        {item.bm25Rank ? `#${item.bm25Rank} (${item.bm25Score})` : "—"}
-                      </td>
-                      <td className="py-1.5 px-2 whitespace-nowrap text-slate-400">
-                        {item.conceptRank
-                          ? `#${item.conceptRank} (${item.conceptScore})`
+                        {item.bm25fRank
+                          ? `#${item.bm25fRank} (${item.bm25fScore})`
                           : "—"}
                       </td>
-                      <td className="py-1.5 pl-2 whitespace-nowrap font-semibold text-teal-300">
+                      <td className="py-1.5 px-2 whitespace-nowrap text-slate-400">
+                        {item.cosineRank
+                          ? `#${item.cosineRank} (${item.cosineScore})`
+                          : "—"}
+                      </td>
+                      <td className="py-1.5 px-2 whitespace-nowrap text-slate-400">
                         {item.rrfScore.toFixed(4)}
+                      </td>
+                      <td className="py-1.5 px-2 whitespace-nowrap text-slate-400">
+                        {Math.round(item.coverage * 100)}%
+                      </td>
+                      <td className="py-1.5 pl-2 whitespace-nowrap font-semibold text-teal-300">
+                        {item.rerankScore.toFixed(3)}
                       </td>
                     </tr>
                   ))}
