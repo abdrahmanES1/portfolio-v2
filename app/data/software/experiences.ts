@@ -2,6 +2,7 @@ import { Experience } from "@/types";
 
 export const experiences: Experience[] = [
   {
+    id: "exp-ipt-2024",
     period: "April 2024 – August 2024",
     position: "Front-End Developer",
     place: "Integral Progress Technology",
@@ -23,6 +24,7 @@ export const experiences: Experience[] = [
     category: "Software",
   },
   {
+    id: "exp-freelance-2023",
     period: "January 2023 – September 2023",
     position: "Software Developer",
     place: "Freelance",
@@ -43,6 +45,7 @@ export const experiences: Experience[] = [
     category: "Software",
   },
   {
+    id: "exp-fsjes-2022",
     period: "Nov 2022 – Dec 2022",
     position: "Full-stack Developer Intern",
     place: "FSJES MARRAKECH",
@@ -62,6 +65,7 @@ export const experiences: Experience[] = [
     category: "Software",
   },
   {
+    id: "exp-pixelleads-2022",
     period: "Mar 2022",
     position: "Web Developer Intern",
     place: "PIXELLEADS",

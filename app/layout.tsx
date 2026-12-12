@@ -4,6 +4,8 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import { AUTHOR_EMAIL, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
 import { getAllPosts } from "@/lib/blog";
+import { education, skills } from "@/app/data";
+import { PROFILE } from "@/app/data/profile";
 import CommandPalette from "@/app/components/command-palette";
 const inter = Inter({
   subsets: ["latin"],
@@ -105,6 +107,14 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const posts = await getAllPosts();
+  const alumniSchools = Array.from(
+    new Set(
+      education
+        .filter((e) => !e.school.toLowerCase().includes("coursera"))
+        .map((e) => e.school)
+    )
+  );
+  const knowsAboutList = skills.flatMap((category) => category.skills);
 
   return (
     <html
@@ -126,32 +136,21 @@ export default async function RootLayout({
                   url: SITE_URL,
                   email: `mailto:${AUTHOR_EMAIL}`,
                   jobTitle: ["Full-Stack Developer", "Data Scientist"],
-                  alumniOf: [
-                    {
-                      "@type": "CollegeOrUniversity",
-                      name: "Higher School of Technology of Essaouira - Cadi Ayyad University",
+                  alumniOf: alumniSchools.map((name) => ({
+                    "@type": "CollegeOrUniversity",
+                    name,
+                  })),
+                  knowsAbout: knowsAboutList,
+                  makesOffer: PROFILE.services.map((service) => ({
+                    "@type": "Offer",
+                    itemOffered: {
+                      "@type": "Service",
+                      name: service.title,
+                      description: service.description,
                     },
-                    {
-                      "@type": "CollegeOrUniversity",
-                      name: "Polydisciplinary Faculty of Safi - Cadi Ayyad University",
-                    },
-                  ],
-                  knowsAbout: [
-                    "React",
-                    "Next.js",
-                    "Django",
-                    "Node.js",
-                    "Python",
-                    "Machine Learning",
-                    "Generative AI",
-                    "RAG",
-                    "Agentic RAG",
-                    "Multilingual NLP",
-                    "Arabic and Darija NLP",
-                  ],
+                  })),
                   sameAs: SOCIAL_LINKS,
-                  description:
-                    "Full-Stack Developer and Data Scientist specializing in React, Next.js, Python, and AI/ML.",
+                  description: PROFILE.sidebarSummary,
                 },
                 {
                   "@type": "WebSite",

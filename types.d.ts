@@ -1,9 +1,11 @@
 import type { Category } from "./constants";
 
 export interface Experience {
+  id: string;
   period: string;
   position: string;
   place: string;
+  location?: string;
   description: string | string[];
   technologies: string[];
   link?: string;
@@ -11,7 +13,11 @@ export interface Experience {
 }
 
 export interface Project {
+  id: string;
   title: string;
+  featured?: boolean;
+  summary?: string;
+  metrics?: string[];
   description: string | string[];
   technologies: string[];
   imageUrl: string;

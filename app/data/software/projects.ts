@@ -2,6 +2,7 @@ import { Project } from "@/types";
 
 export const projects: Project[] = [
   {
+    id: "proj-magic-ui",
     title: "Magic UI — Open Source Contribution",
     description: [
       "Integrated new components, enhancing the functionality and usability of the Magic UI library.",
@@ -15,7 +16,12 @@ export const projects: Project[] = [
     category: "Software",
   },
   {
+    id: "proj-estequiz",
     title: "EsteQuiz : University Exam Platform",
+    featured: true,
+    summary:
+      "Full-stack university exam platform with timed student assessments, automated grading workflows, and instructor administration.",
+    metrics: ["Full-Stack Exam Platform", "Role-Based Admin"],
     description: [
       "Developed a comprehensive exam platform.",
       "Designed with a user-friendly interface for seamless student experience.",
@@ -38,6 +44,7 @@ export const projects: Project[] = [
     category: "Software",
   },
   {
+    id: "proj-express-api-initializer",
     title: "Express API Initializer : npm package",
     description:
       "Tool designed to streamline the process of generating Express.js applications",
@@ -48,12 +55,11 @@ export const projects: Project[] = [
     category: "Software",
   },
   {
+    id: "proj-e-student-rent",
     title: "E Student Rent",
     description: [
-      "This web site helps you to find the right rent offer that meets your budget",
-      "List your property in a few minutes and reach thousands of students every day.",
-      "Get the best offers for students depending on your city or your university",
-      "Filter listings by city or university to quickly find housing close to campus.",
+      "Full-stack student housing marketplace built with Next.js, React, Tailwind CSS, and Node.js/Express.",
+      "Supports property listing creation, city and university filtering, and student rental discovery.",
     ],
     technologies: [
       "React.js",

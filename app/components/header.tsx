@@ -1,13 +1,23 @@
 import React from "react";
 import Link from "next/link";
-import { AUTHOR_EMAIL } from "@/lib/site";
+import { AUTHOR_EMAIL, SOCIALS } from "@/lib/site";
+import { HOMEPAGE_SECTIONS, PROFILE } from "@/app/data/profile";
 import CommandPaletteTrigger from "./command-palette-trigger";
 
 function Header() {
+  const mailtoHref = `mailto:${AUTHOR_EMAIL}?subject=${encodeURIComponent(
+    PROFILE.inquirySubject
+  )}`;
+
   return (
-    <header className="lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:w-1/2 lg:flex-col lg:justify-between lg:py-24">
+    <header className="lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:flex-col lg:justify-between lg:overflow-y-auto lg:py-16 xl:py-20">
       <div>
-        <h1 className="text-4xl font-bold tracking-tight text-slate-200 sm:text-5xl">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-[11px] font-medium text-teal-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-teal-400" aria-hidden="true" />
+          <span>{PROFILE.availability}</span>
+        </div>
+
+        <h1 className="text-4xl font-bold tracking-tight text-slate-100 sm:text-5xl">
           <Link href="/">
             Abderrahman
             <br />
@@ -15,107 +25,65 @@ function Header() {
           </Link>
         </h1>
         <h2 className="mt-3 text-lg font-medium tracking-tight text-slate-200 sm:text-xl">
-          Full-Stack Developer | Data Scientist
+          {PROFILE.headline}
         </h2>
-        <p className="mt-4 max-w-xs text-sm leading-normal text-slate-400">
-          Building the bridge between robust software engineering and advanced data science.
-          Specialized in full-stack architecture, Agentic RAG, and production AI systems.
+        <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-400">
+          {PROFILE.sidebarSummary}
         </p>
 
-        {/* Blog & Command Palette Actions */}
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        {/* Client-First Primary CTA & Secondary Navigation */}
+        <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <a
+            href={mailtoHref}
+            className="inline-flex items-center gap-1.5 rounded-full bg-teal-400 px-4 py-1.5 text-xs font-semibold text-sky-950 transition hover:bg-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+          >
+            <span>Start a Project</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <a
+            href="#experience"
+            className="inline-flex items-center rounded-full border border-slate-700/80 bg-slate-900/60 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-teal-400/60 hover:text-teal-300"
+          >
+            Résumés
+          </a>
           <Link
             href="/blog"
-            className="group inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1 text-xs font-semibold text-teal-300 transition hover:border-teal-400 hover:bg-teal-500/20"
+            className="inline-flex items-center rounded-full border border-slate-700/80 bg-slate-900/60 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-teal-400/60 hover:text-teal-300"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-teal-400/80" />
-            <span>Read Technical Blog</span>
-            <span className="transition-transform group-hover:translate-x-0.5" aria-hidden="true">
-              &rarr;
-            </span>
+            Blog
           </Link>
           <CommandPaletteTrigger />
         </div>
 
         {/* Desktop Navigation */}
         <nav className="nav hidden lg:block" aria-label="In-page jump links">
-          <ul className="mt-14 w-max">
-            <li>
-              <a
-                className="group flex items-center py-3 about-link"
-                href="#about"
-              >
-                <span className="nav-indicator mr-4 h-px w-8 bg-slate-600 transition-all group-hover:w-16 group-hover:bg-slate-200 group-focus-visible:w-16 group-focus-visible:bg-slate-200 motion-reduce:transition-none"></span>
-                <span className="nav-text text-xs font-bold uppercase tracking-widest text-slate-400 group-hover:text-slate-200 group-focus-visible:text-slate-200">
-                  About
-                </span>
-              </a>
-            </li>
-            <li>
-              <a
-                className="group flex items-center py-3 skills-link"
-                href="#skills"
-              >
-                <span className="nav-indicator mr-4 h-px w-8 bg-slate-600 transition-all group-hover:w-16 group-hover:bg-slate-200 group-focus-visible:w-16 group-focus-visible:bg-slate-200 motion-reduce:transition-none"></span>
-                <span className="nav-text text-xs font-bold uppercase tracking-widest text-slate-400 group-hover:text-slate-200 group-focus-visible:text-slate-200">
-                  Skills
-                </span>
-              </a>
-            </li>
-            <li>
-              <a
-                className="group flex items-center py-3 experience-link"
-                href="#experience"
-              >
-                <span className="nav-indicator mr-4 h-px w-8 bg-slate-600 transition-all group-hover:w-16 group-hover:bg-slate-200 group-focus-visible:w-16 group-focus-visible:bg-slate-200 motion-reduce:transition-none"></span>
-                <span className="nav-text text-xs font-bold uppercase tracking-widest text-slate-400 group-hover:text-slate-200 group-focus-visible:text-slate-200">
-                  Experience
-                </span>
-              </a>
-            </li>
-            <li>
-              <a
-                className="group flex items-center py-3 education-link"
-                href="#education"
-              >
-                <span className="nav-indicator mr-4 h-px w-8 bg-slate-600 transition-all group-hover:w-16 group-hover:bg-slate-200 group-focus-visible:w-16 group-focus-visible:bg-slate-200 motion-reduce:transition-none"></span>
-                <span className="nav-text text-xs font-bold uppercase tracking-widest text-slate-400 group-hover:text-slate-200 group-focus-visible:text-slate-200">
-                  Education
-                </span>
-              </a>
-            </li>
-            <li>
-              <a
-                className="group flex items-center py-3 projects-link"
-                href="#projects"
-              >
-                <span className="nav-indicator mr-4 h-px w-8 bg-slate-600 transition-all group-hover:w-16 group-hover:bg-slate-200 group-focus-visible:w-16 group-focus-visible:bg-slate-200 motion-reduce:transition-none"></span>
-                <span className="nav-text text-xs font-bold uppercase tracking-widest text-slate-400 group-hover:text-slate-200 group-focus-visible:text-slate-200">
-                  Projects
-                </span>
-              </a>
-            </li>
-            <li>
-              <a
-                className="group flex items-center py-3 writing-link"
-                href="#writing"
-              >
-                <span className="nav-indicator mr-4 h-px w-8 bg-slate-600 transition-all group-hover:w-16 group-hover:bg-slate-200 group-focus-visible:w-16 group-focus-visible:bg-slate-200 motion-reduce:transition-none"></span>
-                <span className="nav-text text-xs font-bold uppercase tracking-widest text-slate-400 group-hover:text-slate-200 group-focus-visible:text-slate-200">
-                  Writing
-                </span>
-              </a>
-            </li>
+          <ul className="mt-10 w-max">
+            {HOMEPAGE_SECTIONS.map((section) => (
+              <li key={section.id}>
+                <a
+                  className="group flex items-center py-2.5"
+                  href={`#${section.id}`}
+                >
+                  <span className="nav-indicator mr-4 h-px w-8 bg-slate-600 transition-all group-hover:w-16 group-hover:bg-slate-200 group-focus-visible:w-16 group-focus-visible:bg-slate-200 motion-reduce:transition-none" />
+                  <span className="nav-text text-xs font-bold uppercase tracking-widest text-slate-400 group-hover:text-slate-200 group-focus-visible:text-slate-200">
+                    {section.navLabel}
+                  </span>
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>
 
       {/* Social Icons & Contact */}
-      <ul className="ml-1 mt-8 flex items-center gap-5 text-slate-400" aria-label="Social media & Contact">
+      <ul
+        className="ml-1 mt-8 flex items-center gap-5 text-slate-400"
+        aria-label="Social media & Contact"
+      >
         <li>
           <a
             className="block transition hover:text-teal-300"
-            href="https://github.com/abdrahmanES1"
+            href={SOCIALS.github}
             target="_blank"
             rel="noreferrer noopener"
             aria-label="GitHub (opens in a new tab)"
@@ -136,7 +104,7 @@ function Header() {
         <li>
           <a
             className="block transition hover:text-teal-300"
-            href="https://www.linkedin.com/in/abderrahman-essebyity/"
+            href={SOCIALS.linkedin}
             target="_blank"
             rel="noreferrer noopener"
             aria-label="LinkedIn (opens in a new tab)"
@@ -158,7 +126,7 @@ function Header() {
           <a
             className="block transition hover:text-teal-300"
             href={`mailto:${AUTHOR_EMAIL}`}
-            aria-label="Email Abderrahman ES-SEBYITY"
+            aria-label={`Email ${PROFILE.name}`}
             title="Email"
           >
             <span className="sr-only">Email</span>
@@ -171,27 +139,6 @@ function Header() {
             >
               <path d="M1.5 8.67v8.58a3 3 0 003 3h15a3 3 0 003-3V8.67l-8.928 5.493a3 3 0 01-3.144 0L1.5 8.67z" />
               <path d="M22.5 6.908V6.75a3 3 0 00-3-3h-15a3 3 0 00-3 3v.158l9.714 5.978a1.5 1.5 0 001.572 0L22.5 6.908z" />
-            </svg>
-          </a>
-        </li>
-        <li>
-          <a
-            className="block transition hover:text-amber-400"
-            href="/feed.xml"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="RSS Feed"
-            title="RSS Feed"
-          >
-            <span className="sr-only">RSS Feed</span>
-            <svg
-              className="h-5 w-5"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <circle cx="6.18" cy="17.82" r="2.18" />
-              <path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.46-4.44-9.9-9.9-9.9z" />
             </svg>
           </a>
         </li>

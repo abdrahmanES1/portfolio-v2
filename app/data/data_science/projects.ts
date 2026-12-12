@@ -2,7 +2,12 @@ import { Project } from "@/types";
 
 export const projects: Project[] = [
   {
+    id: "proj-multilingual-agentic-rag",
     title: "Multilingual Agentic RAG System for Moroccan Public Services",
+    featured: true,
+    summary:
+      "Local single-GPU 11-stage Agentic RAG answering Moroccan public-service inquiries in Arabic, Darija, Arabizi, and French with NLI claim verification.",
+    metrics: ["0.289 Arabizi F1 (8.5x baseline)", "1 Consumer GPU"],
     description: [
       "End-to-End System Design: Architected an agentic RAG system answering Moroccan public-service questions in four languages (Modern Standard Arabic, Darija, Arabizi, French), running locally on a single consumer GPU with a 4B open-weights generator.",
       "Hybrid Retrieval: Built a retrieval pipeline combining BM25 and BGE-M3 dense rankings with Reciprocal Rank Fusion, followed by cross-encoder reranking for precision.",
@@ -26,7 +31,12 @@ export const projects: Project[] = [
     category: "Data_Science",
   },
   {
+    id: "proj-automated-fact-checking",
     title: "Automated Fact-Checking Pipeline via LLM Fine-Tuning & RAG",
+    featured: true,
+    summary:
+      "Claim extraction and verification combining QLoRA fine-tuned Mistral-Nemo 12B with Gemini 2.5 Pro reasoning distillation and ChromaDB grounding.",
+    metrics: ["0.92 QLoRA Loss", "Mistral-Nemo 12B"],
     description: [
       "End-to-End Pipeline Engineering: Architected a robust fact-checking system combining Fine-Tuned SLMs (Small Language Models) with Retrieval-Augmented Generation (RAG).",
       "Model Fine-Tuning: Fine-tuned the Mistral-Nemo 12B model using Unsloth (QLoRA) to optimize computational efficiency, achieving a training loss of 0.92.",
@@ -50,7 +60,12 @@ export const projects: Project[] = [
     category: "Data_Science",
   },
   {
+    id: "proj-multi-agent-anomaly",
     title: "Distributed Multi-Agent Anomaly Detection System",
+    featured: true,
+    summary:
+      "Fault-tolerant fleet of 20+ autonomous XMPP agents running streaming HalfSpaceTrees ML with self-healing heartbeats and trust-weighted consensus.",
+    metrics: ["<200ms Consensus", "100% Uptime @ 30% Loss"],
     description: [
       "Built a fault-tolerant multi-agent system that detects anomalies in distributed sensor networks, with 20+ autonomous agents coordinating over XMPP messaging.",
       "Implemented online (streaming) machine learning with River's HalfSpaceTrees, so agents learn incrementally and adapt to concept drift without batch retraining.",
@@ -75,6 +90,7 @@ export const projects: Project[] = [
     category: "Data_Science",
   },
   {
+    id: "proj-brain-tumor-cnn",
     title: "Brain Tumor Classification & Detection using Deep Learning",
     description: [
       "Deep Learning Architecture: Developed a Convolutional Neural Network (CNN) for medical imaging analysis using TensorFlow and Keras.",
@@ -98,6 +114,7 @@ export const projects: Project[] = [
     category: "Data_Science",
   },
   {
+    id: "proj-movie-recommender",
     title: "Movie Recommendation System",
     description: [
       "Built a KNN-based content recommendation system using scikit-learn.",
@@ -110,6 +127,7 @@ export const projects: Project[] = [
     category: "Data_Science",
   },
   {
+    id: "proj-house-price-regression",
     title: "House Price Prediction Using Linear Regression",
     description: [
       "Developed a Linear Regression model for predicting house prices.",

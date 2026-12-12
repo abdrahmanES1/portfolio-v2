@@ -1,13 +1,15 @@
 import { caseStudies } from "@/app/data/case-studies";
 import { education, experiences, projects, skills } from "@/app/data";
+import { PROFILE } from "@/app/data/profile";
 import type { BlogPostMeta, BlogRagSection } from "@/lib/blog";
-import { AUTHOR_EMAIL, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
+import { AUTHOR_EMAIL, RESUMES, SOCIALS } from "@/lib/site";
 
 interface RagChunk {
   id: string;
   groupKey: string;
   kind:
     | "Profile"
+    | "Services"
     | "Contact"
     | "Résumé"
     | "Case Study"
@@ -117,6 +119,7 @@ const STOP_WORDS = new Set([
 
 const SYNONYM_GROUPS: string[][] = [
   ["abderrahman", "essebyity", "bio", "profile", "about", "morocco", "based", "location", "who"],
+  ["service", "services", "freelance", "consulting", "contract", "client", "clients", "mvp", "build", "offer", "availability", "available"],
   ["contact", "email", "reach", "hire", "connect", "linkedin", "github", "social", "message"],
   ["cv", "resume", "pdf", "curriculum", "download"],
   ["education", "degree", "university", "master", "bachelor", "certificate", "coursera", "cadi", "ayyad", "safi", "essaouira"],
@@ -232,7 +235,17 @@ function detectIntent(
   const all = new Set([...rawTokens, ...expandedStemmed]);
 
   if (
-    ["cv", "resume", "pdf", "contact", "email", "hire", "reach", "linkedin", "github"].some(
+    ["servic", "freelanc", "consult", "contract", "client", "mvp", "offer", "availabil"].some(
+      (t) => all.has(t)
+    )
+  ) {
+    return {
+      intent: "Client Services",
+      preferredKinds: new Set(["Services", "Case Study", "Contact"]),
+    };
+  }
+  if (
+    ["cv", "resum", "pdf", "contact", "email", "hire", "reach", "linkedin", "github"].some(
       (t) => all.has(t)
     )
   ) {
@@ -242,7 +255,7 @@ function detectIntent(
     };
   }
   if (
-    ["who", "bio", "profile", "about", "morocco", "based", "location", "abderrahman"].some(
+    ["who", "bio", "profil", "about", "morocco", "based", "locat", "abderrahman"].some(
       (t) => all.has(t)
     ) &&
     !["rag", "drift", "django", "nextjs", "anomaly"].some((t) => all.has(t))
@@ -253,7 +266,7 @@ function detectIntent(
     };
   }
   if (
-    ["rag", "bm25", "rrf", "darija", "arabizi", "nli", "rerank", "reranking", "qlora", "mistral", "slm"].some(
+    ["rag", "bm25", "rrf", "darija", "arabizi", "nli", "rerank", "qlora", "mistral", "slm"].some(
       (t) => all.has(t)
     )
   ) {
@@ -273,7 +286,7 @@ function detectIntent(
     };
   }
   if (
-    ["experienc", "work", "intern", "freelance", "educat", "universit", "degre", "certif"].some(
+    ["experienc", "work", "intern", "educat", "universit", "degre", "certif"].some(
       (t) => all.has(t)
     )
   ) {
@@ -320,59 +333,71 @@ function buildFullCorpus(
   blogSections: BlogRagSection[]
 ): RagChunk[] {
   const chunks: RagChunk[] = [];
-  const linkedin = SOCIAL_LINKS[0] || "";
-  const github = SOCIAL_LINKS[1] || "";
 
-  // 1. Profile / Bio
+  // 1. Profile / Bio (from canonical PROFILE)
   chunks.push({
     id: "profile-bio",
     groupKey: "profile-bio",
     kind: "Profile",
-    title: `About ${SITE_NAME} — Full-Stack Developer & Data Scientist`,
-    summary: `${SITE_NAME} is a Full-Stack Software Developer and Data Scientist based in Morocco, holding a Master's in Data Science & Analytics from Cadi Ayyad University.`,
-    body: `${SITE_NAME} Abderrahman Essebyity Full-Stack Software Developer Data Scientist AI Engineer based in Morocco. Holds a Master's in Data Science & Analytics from Cadi Ayyad University. Bridges full-stack web engineering (React, Next.js, Django, Node.js) with production AI/ML (PyTorch, TensorFlow, Agentic RAG, LLMs, Multilingual NLP).`,
+    title: `About ${PROFILE.name} — ${PROFILE.headline}`,
+    summary: PROFILE.aboutParagraphs.join(" "),
+    body: `${PROFILE.name} ${PROFILE.headline} ${PROFILE.location} ${PROFILE.languages.join(" ")} ${PROFILE.availability} ${PROFILE.aboutParagraphs.join(" ")}`,
     tags: ["About", "Bio", "Profile", "Morocco", "Full-Stack", "Data Scientist"],
     href: "/#about",
   });
 
-  // 2. Contact & Socials
+  // 2. Client Services (from canonical PROFILE.services)
+  for (const service of PROFILE.services) {
+    chunks.push({
+      id: service.id,
+      groupKey: service.id,
+      kind: "Services",
+      title: `Service: ${service.title}`,
+      summary: `${service.description} Key deliverables: ${service.deliverables.join(", ")}.`,
+      body: `client services freelance consulting contract hire build ${service.title} ${service.description} ${service.deliverables.join(" ")} ${PROFILE.availability}`,
+      tags: ["Services", "Freelance", "Client", ...service.deliverables],
+      href: "/#about",
+    });
+  }
+
+  // 3. Contact & Socials
   chunks.push({
     id: "contact-socials",
     groupKey: "contact-socials",
     kind: "Contact",
     title: "Contact, Email & Social Links",
-    summary: `You can reach Abderrahman directly by email at ${AUTHOR_EMAIL}, or connect on LinkedIn and GitHub.`,
-    body: `Contact reach out hire connect email ${AUTHOR_EMAIL} LinkedIn ${linkedin} GitHub ${github} open to full-stack software engineering, data science, and AI engineering opportunities.`,
+    summary: `You can reach ${PROFILE.name} directly by email at ${AUTHOR_EMAIL} (${PROFILE.availability}), or connect on LinkedIn and GitHub.`,
+    body: `Contact reach out hire connect email ${AUTHOR_EMAIL} LinkedIn ${SOCIALS.linkedin} GitHub ${SOCIALS.github} ${PROFILE.availability}`,
     tags: ["Contact", "Email", "LinkedIn", "GitHub", "Hire"],
     href: "/#about",
   });
 
-  // 3. Résumés
+  // 4. Résumés
   chunks.push({
     id: "resume-swe",
     groupKey: "resume-swe",
     kind: "Résumé",
-    title: "Software Engineering Résumé (PDF)",
+    title: RESUMES.swe.label,
     summary:
       "Downloadable Software Engineering CV covering React, Next.js, TypeScript, Node.js, Django, and full-stack ERP/web systems.",
-    body: "Software Engineering Resume CV PDF download React Next.js TypeScript Node.js Django REST full-stack developer experience.",
+    body: `${RESUMES.swe.label} CV PDF download React Next.js TypeScript Node.js Django REST full-stack developer experience.`,
     tags: ["Résumé", "CV", "PDF", "Software Engineering"],
-    href: "/resume-SWE.pdf",
+    href: RESUMES.swe.href,
   });
 
   chunks.push({
     id: "resume-ds",
     groupKey: "resume-ds",
     kind: "Résumé",
-    title: "Data Science & AI Résumé (PDF)",
+    title: RESUMES.dataScience.label,
     summary:
       "Downloadable Data Science & AI CV covering Agentic RAG, LLM fine-tuning (QLoRA), streaming ML, PyTorch, TensorFlow, and MLOps.",
-    body: "Data Science AI Machine Learning Resume CV PDF download Agentic RAG LLM QLoRA PyTorch TensorFlow River MLOps.",
+    body: `${RESUMES.dataScience.label} Machine Learning Resume CV PDF download Agentic RAG LLM QLoRA PyTorch TensorFlow River MLOps.`,
     tags: ["Résumé", "CV", "PDF", "Data Science", "AI"],
-    href: "/resume-Data_Science.pdf",
+    href: RESUMES.dataScience.href,
   });
 
-  // 4. Technical Blog Overview
+  // 5. Technical Blog Overview + Sections
   chunks.push({
     id: "blog-overview",
     groupKey: "blog-overview",
@@ -384,7 +409,6 @@ function buildFullCorpus(
     href: "/blog",
   });
 
-  // 5. Section-level Blog Chunks
   for (const sec of blogSections) {
     const href = sec.anchorId
       ? `/blog/${sec.slug}#${sec.anchorId}`
@@ -401,7 +425,6 @@ function buildFullCorpus(
     });
   }
 
-  // Fallback blog metadata chunks if no sections were passed
   if (blogSections.length === 0) {
     for (const post of posts) {
       chunks.push({
@@ -449,26 +472,26 @@ function buildFullCorpus(
       : project.description;
 
     chunks.push({
-      id: `project-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-      groupKey: `project-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      id: project.id,
+      groupKey: project.id,
       kind: "Project",
       title: project.title,
-      summary: desc,
-      body: `${project.title} ${desc} ${project.technologies.join(" ")}`,
+      summary: project.summary || desc,
+      body: `${project.title} ${project.summary || ""} ${desc} ${project.technologies.join(" ")}`,
       tags: project.technologies,
       href: project.url || "/#projects",
     });
   }
 
-  // 8. Work Experience
+  // 8. Work Experience (using stable exp.id)
   for (const exp of experiences) {
     const desc = Array.isArray(exp.description)
       ? exp.description.join(" ")
       : exp.description;
 
     chunks.push({
-      id: `exp-${exp.place.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${exp.period.slice(0, 4)}`,
-      groupKey: `exp-${exp.place.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      id: exp.id,
+      groupKey: exp.id,
       kind: "Experience",
       title: `${exp.position} at ${exp.place} (${exp.period})`,
       summary: desc,
@@ -492,11 +515,11 @@ function buildFullCorpus(
     });
   }
 
-  // 10. Education & Certifications
+  // 10. Education & Certifications (using stable edu.id)
   for (const edu of education) {
     chunks.push({
-      id: `edu-${edu.school.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${edu.period.slice(0, 4)}`,
-      groupKey: `edu-${edu.school.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      id: edu.id,
+      groupKey: edu.id,
       kind: "Education",
       title: `${edu.degree} — ${edu.school} (${edu.period})`,
       summary: edu.description
@@ -509,6 +532,142 @@ function buildFullCorpus(
   }
 
   return chunks;
+}
+
+interface CompiledRagIndex {
+  key: string;
+  corpus: RagChunk[];
+  chunkMap: Map<string, RagChunk>;
+  rawVocabSet: Set<string>;
+  vocabList: string[];
+  docFields: Array<{
+    phraseText: string;
+  }>;
+  fieldDocFreq: Map<string, number>;
+  docTermCounts: Array<{
+    titleTf: Map<string, number>;
+    tagsTf: Map<string, number>;
+    bodyTf: Map<string, number>;
+    weightedLen: number;
+  }>;
+  avgWeightedLen: number;
+  docFeatureMaps: Map<string, number>[];
+  docNorms: number[];
+}
+
+let cachedIndex: CompiledRagIndex | null = null;
+
+function getOrBuildIndex(
+  posts: BlogPostMeta[],
+  blogSections: BlogRagSection[]
+): CompiledRagIndex {
+  const key = `${posts.map((p) => p.slug).join(",")}|${blogSections.length}`;
+  if (cachedIndex && cachedIndex.key === key) {
+    return cachedIndex;
+  }
+
+  const corpus = buildFullCorpus(posts, blogSections);
+  const chunkMap = new Map(corpus.map((c) => [c.id, c]));
+  const rawVocabSet = new Set<string>();
+
+  const tokenizedFields = corpus.map((chunk) => {
+    const titleRaw = normalizeAndTokenize(chunk.title);
+    const tagsRaw = normalizeAndTokenize(chunk.tags.join(" "));
+    const bodyRaw = normalizeAndTokenize(chunk.body);
+
+    for (const t of titleRaw) rawVocabSet.add(t);
+    for (const t of tagsRaw) rawVocabSet.add(t);
+    for (const t of bodyRaw) rawVocabSet.add(t);
+
+    return {
+      titleStems: titleRaw.map(stemToken),
+      tagsStems: tagsRaw.map(stemToken),
+      bodyStems: bodyRaw.map(stemToken),
+      phraseText: normalizePhraseText(`${chunk.title} ${chunk.body}`),
+      trigramFeatures: charTrigrams([...titleRaw, ...tagsRaw]),
+    };
+  });
+
+  const vocabList = Array.from(rawVocabSet);
+  const fieldDocFreq = new Map<string, number>();
+
+  const docTermCounts = tokenizedFields.map((fields) => {
+    const titleTf = new Map<string, number>();
+    const tagsTf = new Map<string, number>();
+    const bodyTf = new Map<string, number>();
+    const allUnique = new Set<string>();
+
+    for (const s of fields.titleStems) {
+      titleTf.set(s, (titleTf.get(s) ?? 0) + 1);
+      allUnique.add(s);
+    }
+    for (const s of fields.tagsStems) {
+      tagsTf.set(s, (tagsTf.get(s) ?? 0) + 1);
+      allUnique.add(s);
+    }
+    for (const s of fields.bodyStems) {
+      bodyTf.set(s, (bodyTf.get(s) ?? 0) + 1);
+      allUnique.add(s);
+    }
+    for (const s of allUnique) {
+      fieldDocFreq.set(s, (fieldDocFreq.get(s) ?? 0) + 1);
+    }
+
+    return {
+      titleTf,
+      tagsTf,
+      bodyTf,
+      weightedLen:
+        fields.titleStems.length * 2.6 +
+          fields.tagsStems.length * 2.0 +
+          fields.bodyStems.length * 1.0 || 1,
+    };
+  });
+
+  const avgWeightedLen =
+    docTermCounts.reduce((acc, d) => acc + d.weightedLen, 0) /
+    Math.max(1, corpus.length);
+
+  const docFeatureMaps = tokenizedFields.map((fields, idx) => {
+    const map = new Map<string, number>();
+    const counts = docTermCounts[idx];
+    for (const [stem, tf] of counts.titleTf) {
+      map.set(`s:${stem}`, (map.get(`s:${stem}`) ?? 0) + tf * 2.2);
+    }
+    for (const [stem, tf] of counts.tagsTf) {
+      map.set(`s:${stem}`, (map.get(`s:${stem}`) ?? 0) + tf * 1.8);
+    }
+    for (const [stem, tf] of counts.bodyTf) {
+      map.set(`s:${stem}`, (map.get(`s:${stem}`) ?? 0) + Math.min(3, tf) * 0.8);
+    }
+    for (const gram of fields.trigramFeatures) {
+      map.set(`g:${gram}`, (map.get(`g:${gram}`) ?? 0) + 0.35);
+    }
+    return map;
+  });
+
+  const docNorms = docFeatureMaps.map(
+    (dMap) =>
+      Math.sqrt(
+        Array.from(dMap.values()).reduce((sum, v) => sum + v * v, 0)
+      ) || 1
+  );
+
+  cachedIndex = {
+    key,
+    corpus,
+    chunkMap,
+    rawVocabSet,
+    vocabList,
+    docFields: tokenizedFields.map((f) => ({ phraseText: f.phraseText })),
+    fieldDocFreq,
+    docTermCounts,
+    avgWeightedLen,
+    docFeatureMaps,
+    docNorms,
+  };
+
+  return cachedIndex;
 }
 
 function selectGroundedSentences(
@@ -570,7 +729,8 @@ export function runPortfolioRag(
   blogSections: BlogRagSection[] = [],
   rrfK = 60
 ): RagResponse {
-  const corpus = buildFullCorpus(posts, blogSections);
+  const index = getOrBuildIndex(posts, blogSections);
+  const { corpus, chunkMap, rawVocabSet, vocabList } = index;
   const corpusSize = corpus.length;
   const trimmedQuery = query.trim();
   const rawQueryTokens = normalizeAndTokenize(trimmedQuery);
@@ -586,35 +746,12 @@ export function runPortfolioRag(
       confidence: "low",
       abstained: true,
       answer:
-        "Ask anything about Abderrahman's background, contact/CV, projects, work experience, skills, or technical blog articles.",
+        "Ask anything about Abderrahman's services, background, contact/CV, projects, work experience, skills, or technical blog articles.",
       citations: [],
       trace: [],
     };
   }
 
-  // Precompute stemmed field tokens & corpus vocabulary
-  const rawVocabSet = new Set<string>();
-  const docFields = corpus.map((chunk) => {
-    const titleRaw = normalizeAndTokenize(chunk.title);
-    const tagsRaw = normalizeAndTokenize(chunk.tags.join(" "));
-    const bodyRaw = normalizeAndTokenize(chunk.body);
-
-    for (const t of titleRaw) rawVocabSet.add(t);
-    for (const t of tagsRaw) rawVocabSet.add(t);
-    for (const t of bodyRaw) rawVocabSet.add(t);
-
-    return {
-      titleStems: titleRaw.map(stemToken),
-      tagsStems: tagsRaw.map(stemToken),
-      bodyStems: bodyRaw.map(stemToken),
-      phraseText: normalizePhraseText(`${chunk.title} ${chunk.body}`),
-      trigramFeatures: charTrigrams([...titleRaw, ...tagsRaw]),
-    };
-  });
-
-  const vocabList = Array.from(rawVocabSet);
-
-  // Stage 1: Fuzzy typo correction (Levenshtein <= 1 for tokens >= 5 chars) + stemming + synonym expansion
   const fuzzyCorrections: FuzzyCorrection[] = [];
   const correctedRawTokens = rawQueryTokens.map((token) => {
     if (rawVocabSet.has(token) || token.length < 5) {
@@ -644,53 +781,12 @@ export function runPortfolioRag(
     expandedTerms
   );
 
-  // Build consecutive query bigrams for phrase bonus
   const queryBigramPhrases: string[] = [];
   for (let i = 0; i < correctedRawTokens.length - 1; i++) {
     queryBigramPhrases.push(`${correctedRawTokens[i]} ${correctedRawTokens[i + 1]}`);
   }
   const fullNormalizedQuery = normalizePhraseText(correctedRawTokens.join(" "));
 
-  // Stage 2: Multi-field BM25F statistics
-  const N = corpus.length;
-  const fieldDocFreq = new Map<string, number>();
-  const docTermCounts = docFields.map((fields) => {
-    const titleTf = new Map<string, number>();
-    const tagsTf = new Map<string, number>();
-    const bodyTf = new Map<string, number>();
-    const allUnique = new Set<string>();
-
-    for (const s of fields.titleStems) {
-      titleTf.set(s, (titleTf.get(s) ?? 0) + 1);
-      allUnique.add(s);
-    }
-    for (const s of fields.tagsStems) {
-      tagsTf.set(s, (tagsTf.get(s) ?? 0) + 1);
-      allUnique.add(s);
-    }
-    for (const s of fields.bodyStems) {
-      bodyTf.set(s, (bodyTf.get(s) ?? 0) + 1);
-      allUnique.add(s);
-    }
-    for (const s of allUnique) {
-      fieldDocFreq.set(s, (fieldDocFreq.get(s) ?? 0) + 1);
-    }
-
-    return {
-      titleTf,
-      tagsTf,
-      bodyTf,
-      weightedLen:
-        fields.titleStems.length * 2.6 +
-        fields.tagsStems.length * 2.0 +
-        fields.bodyStems.length * 1.0 || 1,
-    };
-  });
-
-  const avgWeightedLen =
-    docTermCounts.reduce((acc, d) => acc + d.weightedLen, 0) / Math.max(1, N);
-
-  // Stage 3: Character 3-gram + concept TF-IDF vectors for Cosine Similarity
   const queryFeatures = [
     ...baseStems.map((t) => ({ key: `s:${t}`, weight: 1.0 })),
     ...expandedTerms
@@ -699,39 +795,23 @@ export function runPortfolioRag(
     ...charTrigrams(correctedRawTokens).map((g) => ({ key: `g:${g}`, weight: 0.35 })),
   ];
 
-  const docFeatureMaps = docFields.map((fields, idx) => {
-    const map = new Map<string, number>();
-    const counts = docTermCounts[idx];
-    for (const [stem, tf] of counts.titleTf) {
-      map.set(`s:${stem}`, (map.get(`s:${stem}`) ?? 0) + tf * 2.2);
-    }
-    for (const [stem, tf] of counts.tagsTf) {
-      map.set(`s:${stem}`, (map.get(`s:${stem}`) ?? 0) + tf * 1.8);
-    }
-    for (const [stem, tf] of counts.bodyTf) {
-      map.set(`s:${stem}`, (map.get(`s:${stem}`) ?? 0) + Math.min(3, tf) * 0.8);
-    }
-    for (const gram of fields.trigramFeatures) {
-      map.set(`g:${gram}`, (map.get(`g:${gram}`) ?? 0) + 0.35);
-    }
-    return map;
-  });
-
   const queryVec = new Map<string, number>();
   for (const feat of queryFeatures) {
     queryVec.set(feat.key, (queryVec.get(feat.key) ?? 0) + feat.weight);
   }
-  const queryNorm = Math.sqrt(
-    Array.from(queryVec.values()).reduce((sum, v) => sum + v * v, 0)
-  ) || 1;
+  const queryNorm =
+    Math.sqrt(
+      Array.from(queryVec.values()).reduce((sum, v) => sum + v * v, 0)
+    ) || 1;
 
+  const N = corpus.length;
   const k1 = 1.5;
   const b = 0.75;
   const baseStemSet = new Set(baseStems);
 
   const scored = corpus.map((chunk, idx) => {
-    const counts = docTermCounts[idx];
-    const fields = docFields[idx];
+    const counts = index.docTermCounts[idx];
+    const fields = index.docFields[idx];
     let bm25fScore = 0;
     const matchedTerms = new Set<string>();
     const matchedBaseStems = new Set<string>();
@@ -750,15 +830,14 @@ export function runPortfolioRag(
         matchedTerms.add(stem);
       }
 
-      const df = fieldDocFreq.get(stem) ?? 0;
+      const df = index.fieldDocFreq.get(stem) ?? 0;
       const idf = Math.log((N - df + 0.5) / (df + 0.5) + 1);
       const tfNorm =
         (pseudoTf * (k1 + 1)) /
-        (pseudoTf + k1 * (1 - b + b * (counts.weightedLen / avgWeightedLen)));
+        (pseudoTf + k1 * (1 - b + b * (counts.weightedLen / index.avgWeightedLen)));
       bm25fScore += idf * tfNorm * (isBase ? 1.0 : 0.35);
     }
 
-    // Consecutive phrase / bigram bonus
     let phraseHits = 0;
     for (const bigram of queryBigramPhrases) {
       if (fields.phraseText.includes(bigram)) {
@@ -769,8 +848,7 @@ export function runPortfolioRag(
       bm25fScore += phraseHits * 0.75;
     }
 
-    // Cosine similarity over stemmed concepts + char 3-grams
-    const dMap = docFeatureMaps[idx];
+    const dMap = index.docFeatureMaps[idx];
     let dot = 0;
     for (const [key, qVal] of queryVec) {
       const dVal = dMap.get(key);
@@ -781,11 +859,7 @@ export function runPortfolioRag(
         }
       }
     }
-    const dNorm = Math.sqrt(
-      Array.from(dMap.values()).reduce((sum, v) => sum + v * v, 0)
-    ) || 1;
-    const cosineScore = dot / (queryNorm * dNorm);
-
+    const cosineScore = dot / (queryNorm * index.docNorms[idx]);
     const coverage = matchedBaseStems.size / Math.max(1, baseStems.length);
 
     return {
@@ -798,7 +872,6 @@ export function runPortfolioRag(
     };
   });
 
-  // Rank BM25F and Cosine separately
   const bm25fRankMap = new Map<string, number>();
   [...scored]
     .filter((s) => s.bm25fScore > 0)
@@ -811,7 +884,6 @@ export function runPortfolioRag(
     .sort((a, b) => b.cosineScore - a.cosineScore)
     .forEach((s, i) => cosineRankMap.set(s.chunk.id, i + 1));
 
-  // Stage 4: RRF + Cross-Feature Reranker
   const maxRrf = 2 / (rrfK + 1);
   const rerankedAll: RagTraceItem[] = scored
     .map((item) => {
@@ -848,7 +920,6 @@ export function runPortfolioRag(
   const trace = rerankedAll.slice(0, 7);
   const top = trace[0];
 
-  // Calibrated Abstention Gate
   if (
     !top ||
     (top.bm25fScore < 0.45 && top.cosineScore < 0.16) ||
@@ -864,14 +935,12 @@ export function runPortfolioRag(
       confidence: "low",
       abstained: true,
       answer:
-        "No high-confidence match was found in the portfolio corpus for that query. Rather than guessing, this retriever abstains — try asking about Abderrahman's bio, contact/CV, Agentic RAG, Arabizi NLP, ML drift, or Next.js/Django experience.",
+        "No high-confidence match was found in the portfolio corpus for that query. Rather than guessing, this retriever abstains — try asking about client services, bio, contact/CV, Agentic RAG, Arabizi NLP, ML drift, or Next.js/Django experience.",
       citations: [],
       trace,
     };
   }
 
-  // Diversity Deduplication across groupKey for top 3 citations
-  const chunkMap = new Map(corpus.map((c) => [c.id, c]));
   const selectedChunks: RagChunk[] = [];
   const selectedScores: number[] = [];
   const usedGroups = new Set<string>();
