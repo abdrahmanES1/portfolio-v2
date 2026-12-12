@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { AUTHOR_EMAIL } from "@/lib/site";
+import CommandPaletteTrigger from "./command-palette-trigger";
 
 function Header() {
   return (
@@ -21,8 +22,8 @@ function Header() {
           Specialized in full-stack architecture, Agentic RAG, and production AI systems.
         </p>
 
-        {/* Blog Highlight Badge */}
-        <div className="mt-5">
+        {/* Blog & Command Palette Actions */}
+        <div className="mt-5 flex flex-wrap items-center gap-2">
           <Link
             href="/blog"
             className="group inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1 text-xs font-semibold text-teal-300 transition hover:border-teal-400 hover:bg-teal-500/20"
@@ -33,6 +34,7 @@ function Header() {
               &rarr;
             </span>
           </Link>
+          <CommandPaletteTrigger />
         </div>
 
         {/* Desktop Navigation */}

@@ -1,6 +1,7 @@
 import React from "react";
 import Header from "./components/header";
 import About from "./components/about";
+import RagExplorer from "./components/rag-explorer";
 import Experiences from "./components/experiences";
 import Projects from "./components/projects";
 import Skills from "./components/skills";
@@ -27,6 +28,7 @@ export default async function Home() {
         <Header />
         <main id="content" className="pt-24 lg:w-1/2 lg:py-24">
           <About />
+          <RagExplorer posts={posts} />
           <Skills skills={skills} />
           <Experiences experiences={experiences} />
           <Education education={education} />

@@ -1,5 +1,6 @@
 import { Project } from "@/types";
 import Image from "next/image";
+import Link from "next/link";
 type ProjectProps = Project;
 
 function ProjectCard({
@@ -8,27 +9,36 @@ function ProjectCard({
   technologies,
   imageUrl,
   url,
+  caseStudySlug,
   collaborators,
   category,
 }: ProjectProps) {
+  const caseStudyHref = caseStudySlug ? `/projects/${caseStudySlug}` : undefined;
   return (
     <li className="mb-12">
       <div className="group relative grid gap-4 pb-1 transition-all sm:grid-cols-8 sm:gap-8 md:gap-4 lg:hover:!opacity-100 lg:group-hover/list:opacity-50">
         <div className="absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md transition motion-reduce:transition-none lg:-inset-x-6 lg:block lg:group-hover:bg-slate-800/50 lg:group-hover:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.1)] lg:group-hover:drop-shadow-lg"></div>
         <div className="z-10 sm:order-2 sm:col-span-6">
-          {category && (
-            <span
-              className={`mb-1.5 inline-block rounded-full border px-2 py-0.5 text-[10px] font-medium tracking-wide ${
-                category === "Data_Science"
-                  ? "border-teal-500/30 bg-teal-500/10 text-teal-300"
-                  : "border-sky-500/30 bg-sky-500/10 text-sky-300"
-              }`}
-            >
-              {category === "Data_Science"
-                ? "AI & Data Science"
-                : "Software Engineering"}
-            </span>
-          )}
+          <div className="mb-1.5 flex flex-wrap items-center gap-2">
+            {category && (
+              <span
+                className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-medium tracking-wide ${
+                  category === "Data_Science"
+                    ? "border-teal-500/30 bg-teal-500/10 text-teal-300"
+                    : "border-sky-500/30 bg-sky-500/10 text-sky-300"
+                }`}
+              >
+                {category === "Data_Science"
+                  ? "AI & Data Science"
+                  : "Software Engineering"}
+              </span>
+            )}
+            {caseStudyHref && (
+              <span className="inline-block rounded-full border border-slate-700 bg-slate-900/70 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-300">
+                Case Study
+              </span>
+            )}
+          </div>
           <h3>
             {url ? (
               <a
@@ -58,6 +68,22 @@ function ProjectCard({
                   </span>
                 </span>
               </a>
+            ) : caseStudyHref ? (
+              <Link
+                className="inline-flex items-baseline font-medium leading-tight text-slate-200 hover:text-teal-300 focus-visible:text-teal-300 group/link text-base"
+                href={caseStudyHref}
+              >
+                <span className="absolute -inset-x-4 -inset-y-2.5 hidden rounded md:-inset-x-6 md:-inset-y-4 lg:block"></span>
+                <span>
+                  {title}
+                  <span
+                    className="ml-1 inline-block transition-transform group-hover/link:translate-x-1 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  >
+                    &rarr;
+                  </span>
+                </span>
+              </Link>
             ) : (
               <span className="inline-flex items-baseline font-medium leading-tight text-slate-200 text-base">
                 {title}

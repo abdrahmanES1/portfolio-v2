@@ -1,10 +1,18 @@
 import { getAllPosts } from "@/lib/blog";
+import { caseStudies } from "@/app/data/case-studies";
 import { AUTHOR_EMAIL, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
 
 export async function GET() {
   const posts = await getAllPosts();
   const linkedin = SOCIAL_LINKS[0] || "";
   const github = SOCIAL_LINKS[1] || "";
+
+  const featuredCaseStudies = caseStudies
+    .map(
+      (study) =>
+        `- [${study.title}](${SITE_URL}/projects/${study.slug}): ${study.tagline}`
+    )
+    .join("\n");
 
   const featuredArticles = posts
     .map(
@@ -25,6 +33,9 @@ export async function GET() {
 - [Technical Blog](${SITE_URL}/blog): Technical articles on Agentic AI, streaming ML, and full-stack performance.
 - [RSS Feed](${SITE_URL}/feed.xml): Automated RSS 2.0 feed.
 - [Sitemap](${SITE_URL}/sitemap.xml): XML sitemap for search crawlers.
+
+## Flagship Case Studies
+${featuredCaseStudies}
 
 ## Featured Technical Articles
 ${featuredArticles}
