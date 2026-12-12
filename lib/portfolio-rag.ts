@@ -118,8 +118,8 @@ const STOP_WORDS = new Set([
 ]);
 
 const SYNONYM_GROUPS: string[][] = [
-  ["abderrahman", "essebyity", "bio", "profile", "about", "morocco", "based", "location", "who"],
-  ["service", "services", "freelance", "consulting", "contract", "client", "clients", "mvp", "build", "offer", "availability", "available"],
+  ["abderrahman", "essebyity", "bio", "profile", "about", "morocco", "marrakesh", "based", "location", "who"],
+  ["service", "services", "freelance", "consulting", "contract", "client", "clients", "mvp", "build", "offer", "availability", "available", "saas", "cloud"],
   ["contact", "email", "reach", "hire", "connect", "linkedin", "github", "social", "message"],
   ["cv", "resume", "pdf", "curriculum", "download"],
   ["education", "degree", "university", "master", "bachelor", "certificate", "coursera", "cadi", "ayyad", "safi", "essaouira"],
@@ -127,12 +127,12 @@ const SYNONYM_GROUPS: string[][] = [
   ["blog", "article", "articles", "post", "posts", "writing", "rss", "guide"],
   ["darija", "arabizi", "arabic", "moroccan", "french", "multilingual", "nlp"],
   ["rag", "retrieval", "hybrid", "bm25", "bge", "rerank", "reranking", "rrf", "reciprocal", "fusion", "nli", "citation", "grounding", "abstain"],
-  ["llm", "slm", "qlora", "unsloth", "mistral", "gemini", "distillation", "finetuning", "factchecking"],
+  ["llm", "slm", "qlora", "unsloth", "mistral", "gemini", "distillation", "finetuning", "factchecking", "zenodo", "doi"],
   ["drift", "monitoring", "ks", "psi", "wasserstein", "river", "halfspacetrees", "streaming", "online", "anomaly"],
   ["agent", "agents", "multiagent", "xmpp", "consensus", "heartbeat", "chaos", "fault"],
-  ["nextjs", "react", "typescript", "seo", "ssr", "ssg", "sitemap", "metadata", "performance"],
+  ["nextjs", "react", "typescript", "seo", "ssr", "ssg", "sitemap", "metadata", "performance", "magicui"],
   ["django", "python", "fastapi", "flask", "nodejs", "express", "mongodb", "postgresql", "docker", "fullstack"],
-  ["gpu", "local", "openweights", "pytorch", "tensorflow", "vgg16", "cnn", "mri"],
+  ["gpu", "local", "openweights", "pytorch", "tensorflow", "vgg16", "cnn", "mri", "fid"],
 ];
 
 function foldAccents(text: string): string {

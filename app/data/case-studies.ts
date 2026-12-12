@@ -32,6 +32,8 @@ export interface CaseStudy {
   problem: string;
   constraints: string[];
   collaborators?: string[];
+  externalUrl?: string;
+  externalLabel?: string;
   technologies: string[];
   benchmarks: CaseStudyBenchmark[];
   stages: CaseStudyStage[];
@@ -47,6 +49,8 @@ export const caseStudies: CaseStudy[] = [
     title: "Multilingual Agentic RAG System for Moroccan Public Services",
     shortTitle: "Multilingual Agentic RAG",
     category: "AI & Data Science",
+    externalUrl: "https://github.com/abdrahmanES1/agentic-rag",
+    externalLabel: "View Code on GitHub",
     tagline:
       "11-stage agentic retrieval and NLI-verified generation resolving Moroccan public-service inquiries across Modern Standard Arabic, Darija, Arabizi, and French on a single consumer GPU.",
     problem:
@@ -184,8 +188,10 @@ export const caseStudies: CaseStudy[] = [
     title: "Automated Fact-Checking Pipeline via LLM Fine-Tuning & RAG",
     shortTitle: "Fact-Checking SLM + RAG",
     category: "AI & Data Science",
+    externalUrl: "https://zenodo.org/records/18642248",
+    externalLabel: "Zenodo Dataset (DOI)",
     tagline:
-      "Combining QLoRA fine-tuned Mistral-Nemo 12B with Knowledge Distillation from Gemini 2.5 Pro and ChromaDB evidence retrieval for grounded claim verification.",
+      "Combining QLoRA fine-tuned Mistral-Nemo 12B with Knowledge Distillation from Gemini 2.5 Pro and ChromaDB retrieval—matching 91% of Gemini 2.5 Pro's quality at 7× lower cost, with a citable Zenodo DOI dataset.",
     problem:
       "Off-the-shelf language models struggle to separate nuanced factual claims from spin without hallucinating reasoning steps, while zero-shot frontier APIs are expensive to run at scale.",
     constraints: [
@@ -206,24 +212,32 @@ export const caseStudies: CaseStudy[] = [
     ],
     benchmarks: [
       {
+        label: "Quality vs Frontier Teacher",
+        value: "91%",
+        sublabel: "Matches 91% of Gemini 2.5 Pro's quality using a local 12B SLM",
+        comparison: {
+          oursLabel: "Mistral-Nemo 12B (QLoRA)",
+          oursValue: 91,
+          baselineLabel: "Gemini 2.5 Pro Teacher",
+          baselineValue: 100,
+          unit: "%",
+          max: 100,
+        },
+      },
+      {
+        label: "Inference Cost Reduction",
+        value: "7× Lower",
+        sublabel: "Substantially lower serving cost than frontier cloud APIs",
+      },
+      {
         label: "QLoRA Training Loss",
         value: "0.92",
         sublabel: "Converged fine-tuning loss on Mistral-Nemo 12B via Unsloth",
       },
       {
-        label: "Student Model",
-        value: "12B",
-        sublabel: "Mistral-Nemo 12B fine-tuned for claim extraction & verification",
-      },
-      {
-        label: "Teacher Model",
-        value: "Gemini 2.5 Pro",
-        sublabel: "Generated synthetic reasoning traces via Knowledge Distillation",
-      },
-      {
-        label: "Evidence Corpus",
-        value: "ChromaDB",
-        sublabel: "LangChain retrieval over verified Politifact & Snopes records",
+        label: "Published Dataset",
+        value: "Zenodo DOI",
+        sublabel: "Atomic-Claim CNN/DailyMail synthetic reasoning-trace dataset",
       },
     ],
     stages: [
@@ -289,7 +303,8 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     takeaways: [
-      "Distilling reasoning traces from Gemini 2.5 Pro into Mistral-Nemo 12B via Unsloth QLoRA (0.92 loss) bridges frontier reasoning quality with local SLM deployment.",
+      "Distilling reasoning traces from Gemini 2.5 Pro into Mistral-Nemo 12B via Unsloth QLoRA (0.92 loss) achieves 91% of frontier quality at 7× lower inference cost.",
+      "Published the Atomic-Claim CNN/DailyMail synthetic reasoning-trace dataset on Zenodo with a citable DOI for reproducible verification research.",
       "Pairing fine-tuned SLMs with ChromaDB retrieval over Politifact and Snopes substantially reduces ungrounded verdict hallucinations.",
     ],
     relatedBlogSlug: "architecting-multilingual-agentic-rag-single-gpu",

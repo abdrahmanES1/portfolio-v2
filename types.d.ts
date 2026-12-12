@@ -23,6 +23,7 @@ export interface Project {
   technologies: string[];
   imageUrl: string;
   url: string;
+  urlLabel?: string;
   caseStudySlug?: string;
   collaborators?: string[];
   category: Category;

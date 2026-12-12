@@ -4,7 +4,7 @@ export const projects: Project[] = [
   {
     id: "proj-multilingual-agentic-rag",
     title: "Multilingual Agentic RAG System for Moroccan Public Services",
-    period: "Feb 2026 – Jul 2026",
+    period: "Feb 2026 – Jun 2026",
     featured: true,
     summary:
       "Local single-GPU 11-stage Agentic RAG answering Moroccan public-service inquiries in Arabic, Darija, Arabizi, and French with NLI claim verification.",
@@ -27,7 +27,8 @@ export const projects: Project[] = [
       "Python",
     ],
     imageUrl: "https://res.cloudinary.com/abdrahmanes/image/upload/c_fit,q_auto:eco,w_539/v1791932616/Portfolio-v2/agentic-rag-interface_yjh613.jpg",
-    url: "",
+    url: "https://github.com/abdrahmanES1/agentic-rag",
+    urlLabel: "GitHub Code",
     caseStudySlug: "multilingual-agentic-rag",
     category: "Data_Science",
   },
@@ -37,8 +38,8 @@ export const projects: Project[] = [
     period: "Nov 2025 – Jul 2026",
     featured: true,
     summary:
-      "Claim extraction and verification combining QLoRA fine-tuned Mistral-Nemo 12B with Gemini 2.5 Pro reasoning distillation and ChromaDB grounding.",
-    metrics: ["0.92 QLoRA Loss", "Mistral-Nemo 12B"],
+      "Fact-checking SLM fine-tuned from Mistral-Nemo 12B via Unsloth QLoRA, matching 91% of Gemini 2.5 Pro's quality at 7× lower cost with ChromaDB grounding and a citable Zenodo dataset.",
+    metrics: ["91% Gemini 2.5 Pro Quality", "7× Lower Cost", "0.92 QLoRA Loss", "Zenodo DOI"],
     description: [
       "End-to-End Pipeline Engineering: Architected a robust fact-checking system combining Fine-Tuned SLMs (Small Language Models) with Retrieval-Augmented Generation (RAG).",
       "Model Fine-Tuning: Fine-tuned the Mistral-Nemo 12B model using Unsloth (QLoRA) to optimize computational efficiency, achieving a training loss of 0.92.",
@@ -57,7 +58,8 @@ export const projects: Project[] = [
     ],
     collaborators: ["Hassan Aabidi", "Hamza Ouarir"],
     imageUrl: "", // Placeholder or leave empty if no image available yet
-    url: "", // Add URL if available, otherwise can be empty or link to GitHub profile
+    url: "https://zenodo.org/records/18642248",
+    urlLabel: "Zenodo Dataset (DOI)",
     caseStudySlug: "automated-fact-checking-slm-rag",
     category: "Data_Science",
   },

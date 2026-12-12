@@ -12,6 +12,7 @@ function ProjectCard({
   technologies,
   imageUrl,
   url,
+  urlLabel,
   caseStudySlug,
   collaborators,
   category,
@@ -137,7 +138,7 @@ function ProjectCard({
                 rel="noreferrer noopener"
                 className="inline-flex items-center gap-1 font-mono text-xs font-medium text-teal-300 hover:underline"
               >
-                <span>Live / Code</span>
+                <span>{urlLabel || "Live / Code"}</span>
                 <span aria-hidden="true">&nearr;</span>
               </a>
             </div>

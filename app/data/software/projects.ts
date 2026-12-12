@@ -5,6 +5,9 @@ export const projects: Project[] = [
     id: "proj-magic-ui",
     title: "Magic UI — Open Source Contribution",
     period: "May 2024 – Present",
+    summary:
+      "Open-source contributions to Magic UI (21.5k★): new React/Tailwind components, project-wide linting system, and comprehensive installation documentation.",
+    metrics: ["21.5k★ Open Source"],
     description: [
       "Integrated new components, enhancing the functionality and usability of the Magic UI library.",
       "Developed and maintained a linting system to ensure code quality and consistency across the project.",
@@ -43,6 +46,7 @@ export const projects: Project[] = [
       "https://res.cloudinary.com/abdrahmanes/image/upload/c_fit,q_auto:eco,w_539/v1714469615/Portfolio-v2/EsteQuiz_q1xh17.webp",
 
     url: "https://quiz-este.vercel.app/",
+    collaborators: ["Ayoub"],
     category: "Software",
   },
   {
@@ -97,6 +101,7 @@ export const projects: Project[] = [
     imageUrl:
       "https://res.cloudinary.com/abdrahmanes/image/upload/c_fit,q_auto:eco,w_539/v1714469320/Portfolio-v2/e-student-rent_alzywp.webp",
     url: "https://e-student-rent.vercel.app/",
+    collaborators: ["Saad"],
     category: "Software",
   },
 ];
