@@ -1,6 +1,6 @@
 import hljs from "highlight.js";
 
-export interface CodeFenceMeta {
+interface CodeFenceMeta {
   language: string;
   title?: string;
   highlightLines: Set<number>;
@@ -9,7 +9,7 @@ export interface CodeFenceMeta {
   collapsed: boolean;
 }
 
-export interface LineAnnotations {
+interface LineAnnotations {
   displayCode: string;
   copyCode: string;
   diffAdded: Set<number>;
@@ -84,7 +84,7 @@ function parseLineRanges(spec: string, target: Set<number>): void {
 }
 
 /** Parse fenced code block info string (language, title, line highlights, flags). */
-export function parseCodeFenceMeta(infoString: string): CodeFenceMeta {
+function parseCodeFenceMeta(infoString: string): CodeFenceMeta {
   const trimmed = (infoString || "").trim();
   const highlightLines = new Set<number>();
 
@@ -163,7 +163,7 @@ const DIRECTIVE_REGEX =
   /\s*(?:\/\/\s*|#\s*|\/\*\s*)\[!code\s+(\+\+|--|highlight)\](?:\s*\*\/)?\s*$/;
 
 /** Extract `[!code ++]`, `[!code --]`, `[!code highlight]` and diff markers. */
-export function extractLineAnnotations(
+function extractLineAnnotations(
   rawCode: string,
   language: string
 ): LineAnnotations {
@@ -226,7 +226,7 @@ export function extractLineAnnotations(
  * Split highlight.js HTML across newlines while keeping open `<span>` tags
  * balanced on every line (important for multi-line comments and strings).
  */
-export function splitHighlightedHtmlByLine(highlightedHtml: string): string[] {
+function splitHighlightedHtmlByLine(highlightedHtml: string): string[] {
   const lines: string[] = [];
   const openTags: string[] = [];
   let current = "";

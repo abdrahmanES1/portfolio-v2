@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { AUTHOR_EMAIL } from "@/lib/site";
 
 function Header() {
   return (
@@ -154,7 +155,7 @@ function Header() {
         <li>
           <a
             className="block transition hover:text-teal-300"
-            href="mailto:abderrahman.essebyity@gmail.com"
+            href={`mailto:${AUTHOR_EMAIL}`}
             aria-label="Email Abderrahman ES-SEBYITY"
             title="Email"
           >

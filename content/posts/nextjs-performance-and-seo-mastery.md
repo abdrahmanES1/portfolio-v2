@@ -9,7 +9,7 @@ author: "Abderrahman ES-SEBYITY"
 
 Modern web crawlers like Googlebot and Bingbot have evolved to execute JavaScript, but relying on client-side rendering for search indexing remains a risky bet. Rendering budgets, delayed hydration, and layout shifts degrade crawl efficiency and search rankings.
 
-In Next.js 14 App Router, building for optimal SEO and rapid indexing requires mastering three foundational pillars: **Server Components with Static Pre-rendering, Automated Structured Metadata, and Zero-JS Reading Pages**.
+In the Next.js App Router, building for optimal SEO and rapid indexing requires mastering three foundational pillars: **Server Components with Static Pre-rendering, Automated Structured Metadata, and Zero-JS Reading Pages**.
 
 ---
 
@@ -17,7 +17,7 @@ In Next.js 14 App Router, building for optimal SEO and rapid indexing requires m
 
 When publishing content pages such as articles, case studies, or documentation, serving pre-rendered HTML guarantees that crawlers get full body text on the very first HTTP packet.
 
-```tsx title="app/blog/[slug]/page.tsx" {3-6}
+```tsx title="app/blog/[slug]/page.tsx" {8-11}
 import { getPostSlugs, getPostBySlug } from "@/lib/blog";
 
 export async function generateStaticParams() {
@@ -25,8 +25,9 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }));
 }
 
-export default async function BlogPostPage({ params }: { params: { slug: string } }) {
-  const post = await getPostBySlug(params.slug);
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
   // Returns instant, static HTML without client waterfalls
   return <article>{/* ... */}</article>;
 }
@@ -40,11 +41,12 @@ By exporting `generateStaticParams()`, Next.js compiles every post directly into
 
 Search engines and social platforms expect complete meta tags. App Router makes this straightforward using the `generateMetadata` function:
 
-```tsx title="app/blog/[slug]/page.tsx" {12-19}
+```tsx title="app/blog/[slug]/page.tsx" {13-20}
 import type { Metadata } from "next";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const post = await getPostBySlug(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
   if (!post) return {};
 
   const siteUrl = "https://abderrahman-essebyity.vercel.app";
@@ -79,9 +81,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
 Structured data helps search engines understand the entity hierarchy of your content. Embedding a `BlogPosting` schema drastically increases the likelihood of scoring Google Rich Snippets in Search Engine Results Pages (SERPs):
 
-```tsx title="app/blog/[slug]/page.tsx" {4-16}
-export default async function BlogPostPage({ params }: { params: { slug: string } }) {
-  const post = await getPostBySlug(params.slug);
+```tsx title="app/blog/[slug]/page.tsx" {5-17}
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
   
   const schemaOrg = {
     "@context": "https://schema.org",

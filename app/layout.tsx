@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
-import { SITE_URL, SOCIAL_LINKS } from "@/lib/site";
+import { AUTHOR_EMAIL, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const viewport: Viewport = {
@@ -12,10 +12,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://abderrahman-essebyity.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Abderrahman ES-SEBYITY | Full-Stack Developer & Data Scientist",
-    template: "%s | Abderrahman ES-SEBYITY",
+    default: `${SITE_NAME} | Full-Stack Developer & Data Scientist`,
+    template: `%s | ${SITE_NAME}`,
 
   },
   description:
@@ -42,16 +42,16 @@ export const metadata: Metadata = {
     "Portfolio",
   ],
   authors: {
-    name: "Abderrahman ES-SEBYITY",
-    url: "https://www.linkedin.com/in/abderrahman-essebyity/",
+    name: SITE_NAME,
+    url: SOCIAL_LINKS[0],
   },
-  creator: "Abderrahman ES-SEBYITY",
+  creator: SITE_NAME,
   openGraph: {
-    title: "Abderrahman ES-SEBYITY | Full-Stack Developer & Data Scientist",
+    title: `${SITE_NAME} | Full-Stack Developer & Data Scientist`,
     description:
       "Bridging the gap between robust software engineering and advanced data science. Explore my projects in Web Development and AI.",
-    url: "https://abderrahman-essebyity.vercel.app",
-    siteName: "Abderrahman ES-SEBYITY Portfolio",
+    url: SITE_URL,
+    siteName: `${SITE_NAME} Portfolio`,
     locale: "en_US",
     type: "website",
   },
@@ -107,9 +107,9 @@ export default function RootLayout({
                 {
                   "@type": "Person",
                   "@id": `${SITE_URL}/#person`,
-                  name: "Abderrahman ES-SEBYITY",
+                  name: SITE_NAME,
                   url: SITE_URL,
-                  email: "mailto:abderrahman.essebyity@gmail.com",
+                  email: `mailto:${AUTHOR_EMAIL}`,
                   jobTitle: ["Full-Stack Developer", "Data Scientist"],
                   alumniOf: [
                     {

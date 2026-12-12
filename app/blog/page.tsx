@@ -2,25 +2,26 @@ import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllPosts } from "@/lib/blog";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import BlogClient from "./blog-client";
 
 export const metadata: Metadata = {
   title: "Blog & Technical Articles",
   description:
-    "Explore in-depth articles on Artificial Intelligence, Full-Stack Architecture, Python, and Machine Learning by Abderrahman ES-SEBYITY.",
+    `Explore in-depth articles on Artificial Intelligence, Full-Stack Architecture, Python, and Machine Learning by ${SITE_NAME}.`,
   alternates: {
-    canonical: "https://abderrahman-essebyity.vercel.app/blog",
+    canonical: `${SITE_URL}/blog`,
   },
   openGraph: {
-    title: "Blog & Technical Articles | Abderrahman ES-SEBYITY",
+    title: `Blog & Technical Articles | ${SITE_NAME}`,
     description:
       "Deep dives into AI, RAG pipelines, Software Engineering, and Modern Web Development.",
-    url: "https://abderrahman-essebyity.vercel.app/blog",
+    url: `${SITE_URL}/blog`,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Blog & Technical Articles | Abderrahman ES-SEBYITY",
+    title: `Blog & Technical Articles | ${SITE_NAME}`,
     description:
       "Deep dives into AI, RAG pipelines, Software Engineering, and Modern Web Development.",
   },
@@ -29,8 +30,56 @@ export const metadata: Metadata = {
 export default async function BlogIndexPage() {
   const posts = await getAllPosts();
 
+  const blogSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Blog",
+        "@id": `${SITE_URL}/blog#blog`,
+        url: `${SITE_URL}/blog`,
+        name: `${SITE_NAME} Technical Blog`,
+        description:
+          "Articles on Artificial Intelligence, Full-Stack Architecture, Python, and Machine Learning.",
+        author: {
+          "@type": "Person",
+          name: SITE_NAME,
+          url: SITE_URL,
+        },
+        blogPost: posts.map((post) => ({
+          "@type": "BlogPosting",
+          headline: post.title,
+          description: post.description,
+          datePublished: post.date,
+          dateModified: post.updated || post.date,
+          url: `${SITE_URL}/blog/${post.slug}`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: SITE_URL,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Blog",
+            item: `${SITE_URL}/blog`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto min-h-screen max-w-5xl px-6 py-12 font-sans md:px-12 md:py-20 lg:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }}
+      />
       {/* Top Breadcrumb / Back Link */}
       <div className="mb-10 flex items-center justify-between">
         <Link

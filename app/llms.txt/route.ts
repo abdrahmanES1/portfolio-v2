@@ -1,0 +1,47 @@
+import { getAllPosts } from "@/lib/blog";
+import { AUTHOR_EMAIL, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
+
+export async function GET() {
+  const posts = await getAllPosts();
+  const linkedin = SOCIAL_LINKS[0] || "";
+  const github = SOCIAL_LINKS[1] || "";
+
+  const featuredArticles = posts
+    .map(
+      (post) =>
+        `- [${post.title}](${SITE_URL}/blog/${post.slug}): ${post.description}`
+    )
+    .join("\n");
+
+  const body = `# ${SITE_NAME}
+
+> Portfolio and technical blog of ${SITE_NAME}, a Full-Stack Software Developer and Data Scientist (M.Sc. in Data Science & Analytics, Cadi Ayyad University, Morocco). Specializes in React, Next.js, Django, Node.js, Python, PyTorch, TensorFlow, LLMs, RAG, and Generative AI. Engineered an 11-stage Multilingual Agentic RAG system resolving Moroccan public-service inquiries across Modern Standard Arabic, Moroccan Darija, Arabizi, and French on a single consumer GPU (hybrid BM25 + BGE-M3 retrieval, cross-encoder reranking, and NLI verification).
+
+## Full Knowledge Base
+- [Full LLM Knowledge File](${SITE_URL}/llms-full.txt): Exhaustive markdown dossier covering all system architectures, benchmarks, code stacks, and published technical articles.
+
+## Main Navigation
+- [Portfolio](${SITE_URL}/): Projects, skills, experience, and education.
+- [Technical Blog](${SITE_URL}/blog): Technical articles on Agentic AI, streaming ML, and full-stack performance.
+- [RSS Feed](${SITE_URL}/feed.xml): Automated RSS 2.0 feed.
+- [Sitemap](${SITE_URL}/sitemap.xml): XML sitemap for search crawlers.
+
+## Featured Technical Articles
+${featuredArticles}
+
+## Contact & Socials
+- Email: ${AUTHOR_EMAIL}
+- LinkedIn: ${linkedin}
+- GitHub: ${github}
+
+## Usage & Attribution
+Content may be ingested by AI answer engines and research systems with attribution to ${SITE_NAME} and a backlink to the source.
+`;
+
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "s-maxage=3600, stale-while-revalidate",
+    },
+  });
+}
