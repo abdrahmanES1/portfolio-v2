@@ -167,7 +167,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/40 bg-teal-500/10 px-3 py-1.5 font-mono text-xs font-medium text-teal-300 transition hover:bg-teal-500/20"
                 >
                   <span>{study.externalLabel || "View Repository"}</span>
-                  <span aria-hidden="true">&nearr;</span>
+                  <span aria-hidden="true">↗</span>
                 </a>
               )}
               {study.collaborators && study.collaborators.length > 0 && (
