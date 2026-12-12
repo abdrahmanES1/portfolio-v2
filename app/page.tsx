@@ -9,7 +9,7 @@ import Footer from "./components/footer";
 import Writings from "./components/writings";
 import ScrollSpy from "./components/scroll-spy";
 import RagExplorer from "./components/rag-explorer";
-import { experiences, projects, skills, education } from "@/app/data";
+import { certifications, experiences, projects, skills, education } from "@/app/data";
 import { getAllPosts, getBlogRagSections } from "@/lib/blog";
 
 export default async function Home() {
@@ -34,7 +34,7 @@ export default async function Home() {
           <Projects projects={projects} />
           <Experiences experiences={experiences} />
           <Skills skills={skills} />
-          <Education education={education} />
+          <Education education={education} certifications={certifications} />
           <Writings posts={posts} />
           <RagExplorer posts={posts} blogSections={blogSections} />
           <Footer />

@@ -2,7 +2,7 @@ import { getAllPosts } from "@/lib/blog";
 import { AUTHOR_EMAIL, RESUMES, SITE_NAME, SITE_URL, SOCIALS } from "@/lib/site";
 import { PROFILE } from "@/app/data/profile";
 import { caseStudies } from "@/app/data/case-studies";
-import { education, experiences, projects, skills } from "@/app/data";
+import { certifications, education, experiences, projects, skills } from "@/app/data";
 
 export async function GET() {
   const posts = await getAllPosts();
@@ -42,12 +42,16 @@ export async function GET() {
     })
     .join("\n");
 
-  const educationMd = education
-    .map(
+  const educationMd = [
+    ...education.map(
       (edu) =>
         `- **${edu.degree}** — ${edu.school} (${edu.period})${edu.description ? `: ${edu.description}` : ""}`
-    )
-    .join("\n");
+    ),
+    ...certifications.map(
+      (cert) =>
+        `- **${cert.title}** — ${cert.issuer} (${cert.issued})${cert.credentialId ? ` [Credential ID: ${cert.credentialId}]` : ""}`
+    ),
+  ].join("\n");
 
   const skillsMd = skills
     .map((cat) => `- **${cat.title}**: ${cat.skills.join(", ")}`)

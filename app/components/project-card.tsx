@@ -5,6 +5,7 @@ type ProjectProps = Project;
 
 function ProjectCard({
   title,
+  period,
   summary,
   metrics,
   description,
@@ -40,6 +41,11 @@ function ProjectCard({
             {caseStudyHref && (
               <span className="inline-block rounded-full border border-slate-700 bg-slate-900/70 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-300">
                 Case Study
+              </span>
+            )}
+            {period && (
+              <span className="font-mono text-[10px] text-slate-400">
+                {period}
               </span>
             )}
           </div>

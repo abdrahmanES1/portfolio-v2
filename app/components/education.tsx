@@ -1,12 +1,16 @@
 import React from "react";
-import { Education } from "@/app/data/education";
+import { Certification, Education } from "@/app/data/education";
 import SectionHeader from "./section-header";
 
 interface EducationProps {
   education: Education[];
+  certifications?: Certification[];
 }
 
-export default function EducationList({ education }: EducationProps) {
+export default function EducationList({
+  education,
+  certifications = [],
+}: EducationProps) {
   return (
     <section
       id="education"
@@ -45,6 +49,34 @@ export default function EducationList({ education }: EducationProps) {
             </li>
           ))}
         </ol>
+
+        {certifications.length > 0 && (
+          <div className="mt-8">
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-300">
+              Licenses &amp; Certifications
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {certifications.map((cert) => (
+                <div
+                  key={cert.id}
+                  className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4"
+                >
+                  <p className="text-sm font-semibold text-slate-200">
+                    {cert.title}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    {cert.issuer} &middot; {cert.issued}
+                  </p>
+                  {cert.credentialId && (
+                    <p className="mt-1.5 font-mono text-[11px] text-teal-300">
+                      ID: {cert.credentialId}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

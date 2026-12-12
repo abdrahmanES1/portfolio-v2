@@ -15,6 +15,7 @@ export interface Experience {
 export interface Project {
   id: string;
   title: string;
+  period?: string;
   featured?: boolean;
   summary?: string;
   metrics?: string[];

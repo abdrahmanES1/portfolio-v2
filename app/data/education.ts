@@ -6,6 +6,14 @@ export interface Education {
   description?: string;
 }
 
+export interface Certification {
+  id: string;
+  title: string;
+  issuer: string;
+  issued: string;
+  credentialId?: string;
+}
+
 export const education: Education[] = [
   {
     id: "edu-msc-safi-2024",
@@ -21,12 +29,33 @@ export const education: Education[] = [
     school: "Higher School of Technology of Essaouira - Cadi Ayyad University",
     period: "Oct 2023 – July 2024",
   },
+];
+
+export const certifications: Certification[] = [
   {
-    id: "edu-meta-coursera-2024",
-    degree: "Meta Full-Stack Engineer Certificate",
-    school: "Coursera",
-    period: "2024",
-    description:
-      "Includes Meta Front-End Developer and Meta Back-End Developer Specializations.",
+    id: "cert-meta-fullstack-2023",
+    title: "Meta Full-Stack Engineer Certificate",
+    issuer: "Meta",
+    issued: "Issued Apr 2023",
+  },
+  {
+    id: "cert-meta-frontend-2023",
+    title: "Meta Front-End Developer Specialization",
+    issuer: "Meta",
+    issued: "Issued Mar 2023",
+    credentialId: "MFXWW7CD5ZPX",
+  },
+  {
+    id: "cert-meta-backend-2023",
+    title: "Meta Back-End Developer Specialization",
+    issuer: "Meta",
+    issued: "Issued Mar 2023",
+    credentialId: "STX5V7EL6JTU",
+  },
+  {
+    id: "cert-freecodecamp-rwd-2021",
+    title: "Responsive Web Design",
+    issuer: "freeCodeCamp",
+    issued: "Issued Jan 2021",
   },
 ];
