@@ -81,7 +81,7 @@ export default function EducationList({
                         className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-teal-300 hover:underline"
                       >
                         <span>Show credential</span>
-                        <span aria-hidden="true">&nearr;</span>
+                        <span aria-hidden="true">↗</span>
                       </a>
                     </div>
                   )}

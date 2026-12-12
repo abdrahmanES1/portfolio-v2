@@ -139,7 +139,7 @@ function ProjectCard({
                 className="inline-flex items-center gap-1 font-mono text-xs font-medium text-teal-300 hover:underline"
               >
                 <span>{urlLabel || "Live / Code"}</span>
-                <span aria-hidden="true">&nearr;</span>
+                <span aria-hidden="true">↗</span>
               </a>
             </div>
           )}
