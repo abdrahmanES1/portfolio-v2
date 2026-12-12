@@ -174,10 +174,10 @@ export const caseStudies: CaseStudy[] = [
       "Deterministic tool constraints and a single-call 6-signal router make agentic multi-hop reasoning viable on a 4B local model.",
       "Explicit NLI claim verification converts abstention into a measurable quality metric (0.667 Abstain F1) rather than silent hallucination.",
     ],
-    relatedBlogSlug: "building-production-rag-pipelines",
+    relatedBlogSlug: "architecting-multilingual-agentic-rag-single-gpu",
     relatedBlogTitle:
-      "Building Production-Grade RAG Pipelines with Hybrid Search and Reranking",
-    publishedDate: "2026-03-25",
+      "Architecting an 11-Stage Multilingual Agentic RAG Pipeline on a Single GPU",
+    publishedDate: "2026-04-15",
   },
   {
     slug: "automated-fact-checking-slm-rag",
@@ -292,10 +292,10 @@ export const caseStudies: CaseStudy[] = [
       "Distilling reasoning traces from Gemini 2.5 Pro into Mistral-Nemo 12B via Unsloth QLoRA (0.92 loss) bridges frontier reasoning quality with local SLM deployment.",
       "Pairing fine-tuned SLMs with ChromaDB retrieval over Politifact and Snopes substantially reduces ungrounded verdict hallucinations.",
     ],
-    relatedBlogSlug: "building-production-rag-pipelines",
+    relatedBlogSlug: "architecting-multilingual-agentic-rag-single-gpu",
     relatedBlogTitle:
-      "Building Production-Grade RAG Pipelines with Hybrid Search and Reranking",
-    publishedDate: "2026-03-25",
+      "Architecting an 11-Stage Multilingual Agentic RAG Pipeline on a Single GPU",
+    publishedDate: "2026-04-15",
   },
   {
     slug: "distributed-multi-agent-anomaly-detection",
@@ -419,10 +419,10 @@ export const caseStudies: CaseStudy[] = [
       "Trust-weighted XMPP consensus cuts false positives while maintaining < 200ms agreement latency.",
       "Heartbeat-based peer pruning keeps the fleet 100% operational even under 30% simulated node loss.",
     ],
-    relatedBlogSlug: "machine-learning-model-monitoring",
+    relatedBlogSlug: "real-time-anomaly-detection-multi-agent-river",
     relatedBlogTitle:
-      "Detecting Data and Concept Drift in Real-Time Machine Learning Systems",
-    publishedDate: "2026-02-18",
+      "Real-Time Anomaly Detection Across 20+ Autonomous Agents with River and XMPP",
+    publishedDate: "2026-04-02",
   },
 ];
 
