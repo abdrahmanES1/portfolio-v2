@@ -27,12 +27,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} | Full-Stack Developer & Data Scientist`,
+    default: `${SITE_NAME} | AI/ML & Full-Stack Engineer`,
     template: `%s | ${SITE_NAME}`,
-
   },
   description:
-    "Portfolio of Abderrahman ES-SEBYITY, a Full-Stack Developer and Data Scientist specializing in React, Next.js, Python, Machine Learning, and Generative AI.",
+    "Portfolio of Abderrahman ES-SEBYITY, an AI/ML & Full-Stack Engineer specializing in LLM Fine-Tuning (QLoRA), Agentic RAG, Generative AI, Python, PyTorch, React, and FastAPI.",
   keywords: [
     "Abderrahman ES-SEBYITY",
     "Full-Stack Developer",
@@ -60,9 +59,9 @@ export const metadata: Metadata = {
   },
   creator: SITE_NAME,
   openGraph: {
-    title: `${SITE_NAME} | Full-Stack Developer & Data Scientist`,
+    title: `${SITE_NAME} | AI/ML & Full-Stack Engineer`,
     description:
-      "Bridging the gap between robust software engineering and advanced data science. Explore my projects in Web Development and AI.",
+      "Building production AI systems end-to-end—from QLoRA fine-tuning and Agentic RAG to full-stack web applications.",
     url: SITE_URL,
     siteName: `${SITE_NAME} Portfolio`,
     locale: "en_US",
@@ -73,9 +72,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Abderrahman ES-SEBYITY | Full-Stack Developer & Data Scientist",
+    title: "Abderrahman ES-SEBYITY | AI/ML & Full-Stack Engineer",
     description:
-      "Full-Stack Developer & Data Scientist. React, Next.js, Python, AI/ML.",
+      "AI/ML & Full-Stack Engineer · LLM Fine-Tuning (QLoRA) · RAG · Python · PyTorch · React · FastAPI.",
     creator: "@abdrahmanES1",
   },
   icons: {
@@ -135,7 +134,7 @@ export default async function RootLayout({
                   name: SITE_NAME,
                   url: SITE_URL,
                   email: `mailto:${AUTHOR_EMAIL}`,
-                  jobTitle: ["Full-Stack Developer", "Data Scientist"],
+                  jobTitle: ["AI/ML Engineer", "Full-Stack Engineer", "Data Scientist"],
                   alumniOf: alumniSchools.map((name) => ({
                     "@type": "CollegeOrUniversity",
                     name,

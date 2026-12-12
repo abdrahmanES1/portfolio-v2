@@ -23,7 +23,7 @@ export async function GET() {
 
   const body = `# ${SITE_NAME}
 
-> Portfolio and technical blog of ${SITE_NAME}, a Full-Stack Software Developer and Data Scientist (M.Sc. in Data Science & Analytics, Cadi Ayyad University, Morocco). Specializes in React, Next.js, Django, Node.js, Python, PyTorch, TensorFlow, LLMs, RAG, and Generative AI. Engineered an 11-stage Multilingual Agentic RAG system resolving Moroccan public-service inquiries across Modern Standard Arabic, Moroccan Darija, Arabizi, and French on a single consumer GPU (hybrid BM25 + BGE-M3 retrieval, cross-encoder reranking, and NLI verification).
+> Portfolio and technical blog of ${SITE_NAME}, an AI/ML & Full-Stack Engineer (M.Sc. in Data Science & Analytics, Université Cadi Ayyad, Marrakesh, Morocco). Specializes in LLM Fine-Tuning (QLoRA), Agentic RAG, Generative AI, Python, PyTorch, React, Next.js, Django, and FastAPI. Engineered an 11-stage Multilingual Agentic RAG system resolving Moroccan public-service inquiries across Modern Standard Arabic, Darija, Arabizi, and French on a single consumer GPU (github.com/abdrahmanES1/agentic-rag), and fine-tuned Mistral-Nemo 12B for fact-checking matching 91% of Gemini 2.5 Pro's quality at 7x lower cost (Zenodo DOI: zenodo.org/records/18642248).
 
 ## Full Knowledge Base
 - [Full LLM Knowledge File](${SITE_URL}/llms-full.txt): Exhaustive markdown dossier covering all system architectures, benchmarks, code stacks, and published technical articles.

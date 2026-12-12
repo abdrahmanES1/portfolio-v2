@@ -6,6 +6,7 @@ export default function ExperienceCard({
   period,
   position,
   place,
+  location,
   description,
   technologies,
   link,
@@ -18,7 +19,12 @@ export default function ExperienceCard({
           className="z-10 mb-2 mt-1 text-xs font-semibold uppercase tracking-wide text-slate-400 sm:col-span-2"
           aria-label={period}
         >
-          {period}
+          <div>{period}</div>
+          {location && (
+            <div className="mt-1 text-[11px] font-normal normal-case tracking-normal text-slate-400/80">
+              {location}
+            </div>
+          )}
         </header>
         <div className="z-10 sm:col-span-6">
           <h3 className="font-medium leading-snug text-slate-200">

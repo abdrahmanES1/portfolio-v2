@@ -72,6 +72,19 @@ export default function EducationList({
                       ID: {cert.credentialId}
                     </p>
                   )}
+                  {cert.credentialUrl && (
+                    <div className="mt-2">
+                      <a
+                        href={cert.credentialUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-teal-300 hover:underline"
+                      >
+                        <span>Show credential</span>
+                        <span aria-hidden="true">&nearr;</span>
+                      </a>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

@@ -157,13 +157,28 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             {study.tagline}
           </p>
 
-          {study.collaborators && study.collaborators.length > 0 && (
-            <p className="mt-4 text-xs text-slate-400">
-              Co-authored with{" "}
-              <span className="font-medium text-slate-200">
-                {study.collaborators.join(", ")}
-              </span>
-            </p>
+          {(study.collaborators?.length || study.externalUrl) && (
+            <div className="mt-4 flex flex-wrap items-center gap-4">
+              {study.externalUrl && (
+                <a
+                  href={study.externalUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/40 bg-teal-500/10 px-3 py-1.5 font-mono text-xs font-medium text-teal-300 transition hover:bg-teal-500/20"
+                >
+                  <span>{study.externalLabel || "View Repository"}</span>
+                  <span aria-hidden="true">&nearr;</span>
+                </a>
+              )}
+              {study.collaborators && study.collaborators.length > 0 && (
+                <p className="text-xs text-slate-400">
+                  Co-authored with{" "}
+                  <span className="font-medium text-slate-200">
+                    {study.collaborators.join(", ")}
+                  </span>
+                </p>
+              )}
+            </div>
           )}
 
           <ul

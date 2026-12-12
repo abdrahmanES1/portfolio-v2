@@ -19,7 +19,10 @@ export async function GET() {
       const benchmarks = study.benchmarks
         .map((b) => `  - **${b.label}**: ${b.value} (${b.sublabel})`)
         .join("\n");
-      return `### ${study.title}\n- **URL**: ${SITE_URL}/projects/${study.slug}\n- **Summary**: ${study.tagline}\n- **Technologies**: ${study.technologies.join(", ")}\n- **Benchmarks**:\n${benchmarks}`;
+      const external = study.externalUrl
+        ? `\n- **External Resource**: ${study.externalLabel || "Repository"} (${study.externalUrl})`
+        : "";
+      return `### ${study.title}\n- **URL**: ${SITE_URL}/projects/${study.slug}${external}\n- **Summary**: ${study.tagline}\n- **Technologies**: ${study.technologies.join(", ")}\n- **Benchmarks**:\n${benchmarks}`;
     })
     .join("\n\n");
 
@@ -38,7 +41,8 @@ export async function GET() {
       const desc = Array.isArray(exp.description)
         ? exp.description.join(" ")
         : exp.description;
-      return `- **${exp.position} at ${exp.place}** (${exp.period}): ${desc}`;
+      const loc = exp.location ? ` · ${exp.location}` : "";
+      return `- **${exp.position} at ${exp.place}** (${exp.period}${loc}): ${desc}`;
     })
     .join("\n");
 
@@ -49,7 +53,7 @@ export async function GET() {
     ),
     ...certifications.map(
       (cert) =>
-        `- **${cert.title}** — ${cert.issuer} (${cert.issued})${cert.credentialId ? ` [Credential ID: ${cert.credentialId}]` : ""}`
+        `- **${cert.title}** — ${cert.issuer} (${cert.issued})${cert.credentialId ? ` [Credential ID: ${cert.credentialId}]` : ""}${cert.credentialUrl ? ` (${cert.credentialUrl})` : ""}`
     ),
   ].join("\n");
 
