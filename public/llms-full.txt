@@ -92,15 +92,23 @@
 
 ## 4. Technical Blog Articles & Deep Dives
 
-### Article 1: "Next.js App Router: Advanced SEO, Dynamic Metadata, and Web Vitals"
+### Article 1: "Architecting an 11-Stage Multilingual Agentic RAG Pipeline on a Single GPU"
+- **URL**: https://abderrahman-essebyity.vercel.app/blog/architecting-multilingual-agentic-rag-single-gpu
+- **Summary**: Engineering blueprint for a local 4B open-weights Agentic RAG system handling MSA, Moroccan Darija, Arabizi, and French via hybrid BM25 + BGE-M3 + RRF, a 6-signal router, 5 deterministic tools, and NLI claim verification (0.289 Arabizi F1).
+
+### Article 2: "Next.js App Router: Advanced SEO, Dynamic Metadata, and Web Vitals"
 - **URL**: https://abderrahman-essebyity.vercel.app/blog/nextjs-performance-and-seo-mastery
 - **Summary**: Actionable engineering patterns for Next.js App Router: Static Site Generation (`generateStaticParams`), dynamic metadata and OpenGraph cards, structured JSON-LD schemas (`BlogPosting`), and automated XML sitemaps for rapid search indexing.
 
-### Article 2: "Building Production-Grade RAG Pipelines with Hybrid Search and Reranking"
+### Article 3: "Real-Time Anomaly Detection Across 20+ Autonomous Agents with River and XMPP"
+- **URL**: https://abderrahman-essebyity.vercel.app/blog/real-time-anomaly-detection-multi-agent-river
+- **Summary**: Architecture guide to deploying streaming ML (`HalfSpaceTrees` via River) across 20+ autonomous XMPP agents with heartbeat self-healing, sub-200ms trust-weighted consensus, and 100% continuity under 30% node loss.
+
+### Article 4: "Building Production-Grade RAG Pipelines with Hybrid Search and Reranking"
 - **URL**: https://abderrahman-essebyity.vercel.app/blog/building-production-rag-pipelines
 - **Summary**: Comprehensive guide to optimizing retrieval-augmented generation: combining BM25 sparse keyword search with dense vector embeddings via Reciprocal Rank Fusion (RRF), cross-encoder reranking, and production retrieval evaluation metrics (Hit Rate@K, MRR).
 
-### Article 3: "Detecting Data and Concept Drift in Real-Time Machine Learning Systems"
+### Article 5: "Detecting Data and Concept Drift in Real-Time Machine Learning Systems"
 - **URL**: https://abderrahman-essebyity.vercel.app/blog/machine-learning-model-monitoring
 - **Summary**: Techniques for monitoring production ML models, distinguishing Data Drift from Concept Drift, tracking distribution shifts with statistical tests (Kolmogorov-Smirnov, PSI, Wasserstein, Chi-Square), and automating retraining triggers.
 
