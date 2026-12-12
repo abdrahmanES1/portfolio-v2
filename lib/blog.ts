@@ -27,6 +27,16 @@ export interface BlogPostMeta {
   author: string;
 }
 
+export interface BlogRagSection {
+  slug: string;
+  postTitle: string;
+  sectionTitle: string;
+  anchorId: string;
+  category: string;
+  tags: string[];
+  text: string;
+}
+
 interface BlogPost extends BlogPostMeta {
   contentHtml: string;
   rawContent: string;
@@ -298,4 +308,86 @@ export function getRelatedPosts(
     })
     .slice(0, limit)
     .map((entry) => entry.candidate);
+}
+
+function stripMarkdownToProse(markdown: string): string {
+  return markdown
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/^\s*>\s*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/gim, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/_([^_]+)_/g, "$1")
+    .replace(/^\s*[-*_]{3,}\s*$/gm, " ")
+    .replace(/^\s*[-*+]\s+/gm, "")
+    .replace(/^\s*\d+\.\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Extract section-level prose chunks with matching heading anchor IDs for RAG. */
+export async function getBlogRagSections(): Promise<BlogRagSection[]> {
+  const slugs = getPostSlugs();
+  const sections: BlogRagSection[] = [];
+
+  for (const slug of slugs) {
+    const post = await getPostBySlug(slug);
+    if (!post) continue;
+
+    const lines = post.rawContent.replace(/\r\n/g, "\n").split("\n");
+    const slugCounts = new Map<string, number>();
+
+    let currentTitle = "Overview";
+    let currentAnchor = "";
+    let buffer: string[] = [];
+    let inFence = false;
+
+    const flush = () => {
+      const text = stripMarkdownToProse(buffer.join("\n"));
+      if (text.length >= 40) {
+        sections.push({
+          slug: post.slug,
+          postTitle: post.title,
+          sectionTitle: currentTitle,
+          anchorId: currentAnchor,
+          category: post.category,
+          tags: post.tags,
+          text,
+        });
+      }
+      buffer = [];
+    };
+
+    for (const line of lines) {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        buffer.push(line);
+        continue;
+      }
+
+      if (!inFence) {
+        const headingMatch = /^(#{2,3})\s+(.+)$/.exec(line);
+        if (headingMatch) {
+          flush();
+          const rawHeading = stripMarkdownToProse(headingMatch[2]);
+          const baseId = slugifyHeading(rawHeading);
+          const count = slugCounts.get(baseId) ?? 0;
+          slugCounts.set(baseId, count + 1);
+          currentAnchor = count === 0 ? baseId : `${baseId}-${count + 1}`;
+          currentTitle = rawHeading;
+          continue;
+        }
+      }
+
+      buffer.push(line);
+    }
+
+    flush();
+  }
+
+  return sections;
 }

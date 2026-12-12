@@ -10,10 +10,13 @@ import Footer from "./components/footer";
 import Writings from "./components/writings";
 import ScrollSpy from "./components/scroll-spy";
 import { experiences, projects, skills, education } from "@/app/data";
-import { getAllPosts } from "@/lib/blog";
+import { getAllPosts, getBlogRagSections } from "@/lib/blog";
 
 export default async function Home() {
-  const posts = await getAllPosts();
+  const [posts, blogSections] = await Promise.all([
+    getAllPosts(),
+    getBlogRagSections(),
+  ]);
 
   return (
     <div className="mx-auto min-h-screen max-w-screen-xl px-6 py-12 font-sans md:px-12 md:py-20 lg:px-24 lg:py-0">
@@ -28,7 +31,7 @@ export default async function Home() {
         <Header />
         <main id="content" className="pt-24 lg:w-1/2 lg:py-24">
           <About />
-          <RagExplorer posts={posts} />
+          <RagExplorer posts={posts} blogSections={blogSections} />
           <Skills skills={skills} />
           <Experiences experiences={experiences} />
           <Education education={education} />
